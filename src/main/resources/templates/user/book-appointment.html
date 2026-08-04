@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Consultation | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-secondary-custom py-2 px-3">
+                    <i class="bi bi-arrow-left"></i> Builder Profile
+                </a>
+                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
+                    <i class="bi bi-person-fill"></i> Client Account
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 justify-content-center">
+            <div class="col-lg-6">
+                <!-- Back Link -->
+                <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="text-decoration-none text-muted small fw-semibold mb-4 d-inline-block">
+                    <i class="bi bi-chevron-left"></i> Back to Builder Profile
+                </a>
+
+                <!-- Booking Card -->
+                <div class="card bg-white p-4 shadow-sm border-0 rounded-4">
+                    <h3 class="fw-bold mb-2">Request Consultation</h3>
+                    <p class="text-muted small">Choose your preferred date and time to meet with the builder to discuss project requirements, timelines, and pricing estimates.</p>
+
+                    <!-- Selected Builder Context -->
+                    <div class="alert alert-primary-light border-0 rounded-3 p-3 my-4 d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-white d-flex align-items-center justify-content-center border" style="width: 45px; height: 45px; overflow: hidden; flex-shrink: 0;">
+                            <img th:if="${builder.profilePictureUrl != null and !builder.profilePictureUrl.isEmpty()}" th:src="${builder.profilePictureUrl}" class="w-100 h-100 object-fit-cover" alt="Builder logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <i th:if="${builder.profilePictureUrl == null or builder.profilePictureUrl.isEmpty()}" class="bi bi-building text-primary fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark" th:text="${builder.companyName}">Builder Name</div>
+                            <div class="text-muted small" th:text="${builder.specialization + ' • ' + builder.location}">Residential • Seattle, WA</div>
+                        </div>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div th:if="${errorMsg}" class="alert alert-danger rounded-3 py-2 px-3 mb-4 small">
+                        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${errorMsg}">Error message</span>
+                    </div>
+
+                    <!-- Booking Form -->
+                    <form th:action="@{/user/appointments/book}" method="post" id="bookingForm">
+                        <input type="hidden" name="builderId" th:value="${builder.id}">
+
+                        <!-- Date -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Preferred Date</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-calendar-event text-muted"></i></span>
+                                <input type="date" name="appointmentDate" id="appointmentDate" class="form-control bg-light" required>
+                            </div>
+                        </div>
+
+                        <!-- Time -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Preferred Time</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-clock text-muted"></i></span>
+                                <input type="time" name="appointmentTime" class="form-control bg-light" required>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-muted">Project Description & Discussion Agenda</label>
+                            <textarea name="notes" rows="4" class="form-control bg-light" placeholder="Describe your project size, budget requirements, and specific areas you wish to discuss during the consultation..." required></textarea>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary-custom py-2.5">Submit Request</button>
+                            <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-secondary-custom py-2.5 text-center text-decoration-none">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript to prevent past dates -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var dateInput = document.getElementById('appointmentDate');
+            var today = new Date();
+            var dd = String(today.getDate()).padStart(2, '0');
+            var mm = String(today.getMonth() + 1).padStart(2, '0'); // January is 0!
+            var yyyy = today.getFullYear();
+            var todayStr = yyyy + '-' + mm + '-' + dd;
+            dateInput.setAttribute('min', todayStr);
+        });
+    </script>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register as Builder | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Sign Up Container -->
+    <div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+        <div class="card border-0 shadow-lg p-4 bg-white rounded-4 w-100 mt-5 mb-5" style="max-width: 650px;">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="feature-icon-wrapper mx-auto text-primary mb-3">
+                        <i class="bi bi-hammer" style="font-size: 1.8rem;"></i>
+                    </div>
+                    <h3 class="fw-bold">Builder Registration</h3>
+                    <p class="text-muted small">Register your firm to receive client leads and verify license credentials</p>
+                </div>
+
+                <form th:action="@{/register/builder}" th:object="${builderDto}" method="POST" class="row g-3">
+                    
+                    <!-- Section Title: Account Credentials -->
+                    <div class="col-12 border-bottom pb-2 mb-2">
+                        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-shield-lock"></i> Account Credentials</h6>
+                    </div>
+
+                    <!-- Email Address -->
+                    <div class="col-12">
+                        <label for="email" class="form-label small fw-semibold text-dark">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" th:field="*{email}" class="form-control bg-light border-start-0" placeholder="firm@example.com" required>
+                        </div>
+                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="col-md-6">
+                        <label for="password" class="form-label small fw-semibold text-dark">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-muted"></i></span>
+                            <input type="password" th:field="*{password}" class="form-control bg-light border-start-0" placeholder="Min. 6 chars" required>
+                        </div>
+                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="col-md-6">
+                        <label for="confirmPassword" class="form-label small fw-semibold text-dark">Confirm Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key-fill text-muted"></i></span>
+                            <input type="password" th:field="*{confirmPassword}" class="form-control bg-light border-start-0" placeholder="Confirm" required>
+                        </div>
+                        <div th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Section Title: Business Details -->
+                    <div class="col-12 border-bottom pb-2 mb-2 mt-4">
+                        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-briefcase"></i> Construction Firm Details</h6>
+                    </div>
+
+                    <!-- Business Name -->
+                    <div class="col-md-6">
+                        <label for="businessName" class="form-label small fw-semibold text-dark">Company/Business Name</label>
+                        <input type="text" th:field="*{businessName}" class="form-control bg-light" placeholder="e.g. Apex Structures" required>
+                        <div th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- License Number -->
+                    <div class="col-md-6">
+                        <label for="licenseNumber" class="form-label small fw-semibold text-dark">Contractor License Number</label>
+                        <input type="text" th:field="*{licenseNumber}" class="form-control bg-light" placeholder="e.g. LIC-987654" required>
+                        <div th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Experience Years -->
+                    <div class="col-md-6">
+                        <label for="experienceYears" class="form-label small fw-semibold text-dark">Years of Experience</label>
+                        <input type="number" th:field="*{experienceYears}" class="form-control bg-light" placeholder="e.g. 5" min="0" required>
+                        <div th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Specialization -->
+                    <div class="col-md-6">
+                        <label for="specialization" class="form-label small fw-semibold text-dark">Core Specialization</label>
+                        <select th:field="*{specialization}" class="form-select bg-light" required>
+                            <option value="">Select Category</option>
+                            <option value="Residential">Residential Construction</option>
+                            <option value="Commercial">Commercial Infrastructure</option>
+                            <option value="Renovation">Renovation & Interior Design</option>
+                            <option value="Industrial">Industrial Engineering</option>
+                        </select>
+                        <div th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="col-12">
+                        <label for="phone" class="form-label small fw-semibold text-dark">Phone Number</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-telephone text-muted"></i></span>
+                            <input type="text" th:field="*{phone}" class="form-control bg-light border-start-0" placeholder="e.g. +1 555-0199" required>
+                        </div>
+                        <div th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="col-12">
+                        <label for="address" class="form-label small fw-semibold text-dark">Office Location Address</label>
+                        <textarea th:field="*{address}" class="form-control bg-light" rows="3" placeholder="Enter physical street address" required></textarea>
+                        <div th:if="${#fields.hasErrors('address')}" th:errors="*{address}" class="text-danger small mt-1"></div>
+                    </div>
+
+                    <!-- Terms & conditions -->
+                    <div class="col-12 mt-3">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" required>
+                            <label class="form-check-label small text-muted" for="terms">I verify that all licensing credentials entered are legal and valid.</label>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <div class="col-12 mt-4">
+                        <button type="submit" class="btn btn-primary-custom w-100 py-2 fs-6">Submit Application</button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">
+                        Already have an account? <a href="/login" class="text-primary fw-semibold text-decoration-none">Sign In</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

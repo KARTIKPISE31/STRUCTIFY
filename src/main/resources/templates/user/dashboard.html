@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Dashboard | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-client-dashboard">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/notifications" class="btn btn-outline-secondary position-relative p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-color: rgba(0,0,0,0.08); background: white;">
+                    <i class="bi bi-bell-fill text-muted"></i>
+                    <span th:if="${unreadNotificationsCount > 0}" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" th:text="${unreadNotificationsCount}" style="font-size: 0.7rem; padding: 0.25em 0.5em;">3</span>
+                </a>
+                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
+                    <i class="bi bi-person-fill"></i> Client Account
+                </span>
+                <a class="btn btn-secondary-custom py-2 px-3" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Body -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold">Welcome back, Client</h2>
+                <p class="text-muted">Manage your construction estimations, schedule builder consultations, and review applications.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Card 1: AI Estimator Tool -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
+                    <div class="feature-icon-wrapper text-primary mb-3">
+                        <i class="bi bi-calculator"></i>
+                    </div>
+                    <h5 class="fw-bold">AI Cost Estimator</h5>
+                    <p class="text-muted small">Run structural calculations, estimate construction budgets, and predict required materials and labor count.</p>
+                    <a href="/user/estimator" class="btn btn-primary-custom btn-sm mt-auto w-100" style="display: block; margin-top: auto;">Launch Tool</a>
+                </div>
+            </div>
+
+            <!-- Card 2: Builder Search -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
+                    <div class="feature-icon-wrapper text-primary mb-3">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h5 class="fw-bold">Find Vetted Builders</h5>
+                    <p class="text-muted small">Filter builders by pricing tiers, past work profiles, client ratings, and geographical locations.</p>
+                    <a href="/user/builders" class="btn btn-primary-custom btn-sm mt-auto w-100" style="display: block; margin-top: auto;">Browse Directory</a>
+                </div>
+            </div>
+
+            <!-- Card 3: Appointments -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
+                    <div class="feature-icon-wrapper text-primary mb-3">
+                        <i class="bi bi-calendar2-week"></i>
+                    </div>
+                    <h5 class="fw-bold">My Consultations</h5>
+                    <p class="text-muted small">Track pending booking requests, accept rescheduled dates, and review feedback from contacted firms.</p>
+                    <a href="/user/appointments" class="btn btn-primary-custom btn-sm mt-auto w-100" style="display: block; margin-top: auto;">Manage Bookings</a>
+                </div>
+            </div>
+
+            <!-- Card 4: AI Chatbot -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
+                    <div class="feature-icon-wrapper text-primary mb-3">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                    <h5 class="fw-bold">AI Assistant</h5>
+                    <p class="text-muted small">Chat with our intelligent assistant about construction materials, rates, permits, and design choices.</p>
+                    <a href="/user/chat" class="btn btn-primary-custom btn-sm mt-auto w-100" style="display: block; margin-top: auto;">Chat Now</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script for smooth micro-interactive card transitions -->
+    <script>
+        function initFeatureCards() {
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', function(e) {
+                    const link = this.querySelector('a.btn-primary-custom, a');
+                    if (!link) return;
+                    
+                    const targetUrl = link.getAttribute('href');
+                    if (!targetUrl || targetUrl.startsWith('#') || link.classList.contains('disabled')) return;
+                    
+                    // Prevent normal redirection to play animation
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const iconWrapper = this.querySelector('.feature-icon-wrapper');
+                    if (iconWrapper) {
+                        iconWrapper.classList.add('icon-clicked-active');
+                    }
+                    
+                    // Card press feel
+                    this.style.transform = 'scale(0.97)';
+                    this.style.transition = 'all 0.15s ease';
+                    
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 350);
+                });
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initFeatureCards);
+        } else {
+            initFeatureCards();
+        }
+    </script>
+</body>
+</html>

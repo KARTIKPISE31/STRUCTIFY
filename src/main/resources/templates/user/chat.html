@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Construction Assistant | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .chat-container {
+            height: calc(100vh - 280px);
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            background-color: var(--primary-light);
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .msg-bubble {
+            max-width: 75%;
+            padding: 0.85rem 1.25rem;
+            border-radius: 18px;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .msg-user {
+            background-color: var(--accent-color);
+            color: white;
+            border-bottom-right-radius: 4px;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .msg-ai {
+            background-color: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+            margin-right: auto;
+            border: 1px solid rgba(0,0,0,0.06);
+            white-space: pre-line;
+        }
+        .suggested-prompt-btn {
+            background-color: white;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 20px;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            color: #555;
+            transition: var(--transition-smooth);
+        }
+        .suggested-prompt-btn:hover {
+            background-color: var(--accent-light);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            transform: translateY(-1px);
+        }
+        .list-group-item {
+            transition: var(--transition-smooth);
+        }
+        .list-group-item:hover {
+            background-color: var(--accent-light) !important;
+            color: var(--accent-color) !important;
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/user/dashboard" class="btn btn-secondary-custom py-2 px-3">
+                    <i class="bi bi-arrow-left"></i> Dashboard
+                </a>
+                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
+                    <i class="bi bi-person-fill"></i> Client Account
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Body -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 mb-3">
+            <div class="col-12">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="/user/dashboard" class="text-decoration-none">Dashboard</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">AI Assistant</li>
+                    </ol>
+                </nav>
+                <h3 class="fw-bold"><i class="bi bi-chat-left-text text-primary me-2"></i> AI Construction Assistant</h3>
+                <p class="text-muted">Ask structural, materials, zoning, or budgeting questions to get instant recommendations in Indian Rupees.</p>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sidebar column (Conversations list) -->
+            <div class="col-lg-3 col-md-4 mb-4 mb-md-0">
+                <div class="card shadow-sm border-0 rounded-4 p-3 bg-white d-flex flex-column h-100" style="min-height: 450px;">
+                    <a href="/user/chat" class="btn btn-primary-custom w-100 mb-3 py-2 fw-semibold">
+                        <i class="bi bi-plus-lg me-1"></i> New Chat
+                    </a>
+                    <h6 class="fw-bold text-muted small mb-2 text-uppercase px-2" style="font-size: 0.75rem; letter-spacing: 0.5px;">Previous Chats</h6>
+                    <div class="flex-grow-1 overflow-y-auto pe-1" style="max-height: calc(100vh - 350px);">
+                        <div class="list-group list-group-flush gap-1">
+                            <div th:if="${#lists.isEmpty(sessions)}" class="text-center py-4 text-muted small">
+                                <i class="bi bi-chat-left-dots fs-4 d-block mb-1"></i>
+                                No past chats yet.
+                            </div>
+                            <a th:each="sess : ${sessions}" 
+                               th:href="@{/user/chat(sessionId=${sess.id})}" 
+                               th:class="${sess.id == currentSessionId} ? 'list-group-item list-group-item-action border-0 rounded-3 py-2 px-3 bg-primary-light text-primary fw-semibold' : 'list-group-item list-group-item-action border-0 rounded-3 py-2 px-3 text-dark'"
+                               style="font-size: 0.9rem; transition: var(--transition-smooth); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                <i class="bi bi-chat-left-text me-2"></i>
+                                <span th:text="${sess.title}">Chat title</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Chat Area column -->
+            <div class="col-lg-9 col-md-8">
+                <div class="card shadow-sm border-0 rounded-4 p-4 bg-white h-100">
+                    <div class="chat-container">
+                        <!-- Chat message log window -->
+                        <div class="chat-history d-flex flex-column" id="chatHistoryWindow">
+                            
+                            <!-- Empty State if no active chat session or no messages -->
+                            <div th:if="${#lists.isEmpty(chatHistory)}" class="my-auto text-center py-5">
+                                <div class="text-primary mb-3" style="font-size: 3.5rem;">
+                                    <i class="bi bi-robot"></i>
+                                </div>
+                                <h5 class="fw-bold">How can I assist your build today?</h5>
+                                <p class="text-muted small mx-auto" style="max-width: 400px;">
+                                    Get detailed breakdowns on construction materials, structural approvals, scheduling masons, and cost estimations in Indian Rupees.
+                                </p>
+                            </div>
+
+                            <!-- List of messages -->
+                            <div th:each="msg : ${chatHistory}" 
+                                 th:class="${msg.sender == 'USER'} ? 'msg-bubble msg-user' : 'msg-bubble msg-ai'"
+                                 th:text="${msg.message}">
+                                Message text
+                            </div>
+
+                        </div>
+
+                        <!-- Suggested Quick Prompts -->
+                        <div class="suggested-prompts d-flex flex-wrap gap-2 my-3">
+                            <button type="button" class="suggested-prompt-btn" onclick="sendSuggested('How much does concrete roofing cost per sq ft?')">Roofing Slab Cost</button>
+                            <button type="button" class="suggested-prompt-btn" onclick="sendSuggested('What are standard daily rates for masons & laborers in India?')">Metropolitan Labor Rates</button>
+                            <button type="button" class="suggested-prompt-btn" onclick="sendSuggested('What documents are required for building plan approval?')">Required Permits</button>
+                            <button type="button" class="suggested-prompt-btn" onclick="sendSuggested('Compare PPC cement and OPC cement for foundation slabs.')">OPC vs PPC Cement</button>
+                        </div>
+
+                        <!-- Input form -->
+                        <form th:action="@{/user/chat/send}" method="POST" id="chatForm">
+                            <input type="hidden" name="sessionId" th:value="${currentSessionId}">
+                            <div class="input-group shadow-sm rounded-3 overflow-hidden border">
+                                <input type="text" name="message" id="messageInput" class="form-control border-0 py-3 px-4" placeholder="Ask your construction question here..." required autocomplete="off">
+                                <button class="btn btn-primary-custom px-4" type="submit">
+                                    <i class="bi bi-send-fill fs-5"></i>
+                                </button>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Scroll down logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var chatHistory = document.getElementById("chatHistoryWindow");
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        });
+
+        function sendSuggested(promptText) {
+            var input = document.getElementById("messageInput");
+            input.value = promptText;
+            document.getElementById("chatForm").submit();
+        }
+    </script>
+</body>
+</html>

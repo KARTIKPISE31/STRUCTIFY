@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cost Estimator | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/user/dashboard" class="btn btn-secondary-custom py-2 px-3">
+                    <i class="bi bi-arrow-left"></i> Dashboard
+                </a>
+                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
+                    <i class="bi bi-person-fill"></i> Client Account
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 justify-content-center">
+            <div class="col-lg-6">
+                <!-- Back Link -->
+                <a href="/user/dashboard" class="text-decoration-none text-muted small fw-semibold mb-4 d-inline-block">
+                    <i class="bi bi-chevron-left"></i> Back to Dashboard
+                </a>
+
+                <!-- Estimator Card -->
+                <div class="card bg-white p-4 shadow-sm border-0 rounded-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="feature-icon-wrapper m-0 bg-primary-light text-primary" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                            <i class="bi bi-calculator"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-0">AI Cost Estimator</h3>
+                            <p class="text-muted small mb-0">Enter structural specifications to calculate real-time estimates</p>
+                        </div>
+                    </div>
+
+                    <!-- Error Alert -->
+                    <div th:if="${errorMsg}" class="alert alert-danger rounded-3 py-2 px-3 mb-4 small">
+                        <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${errorMsg}">Error message</span>
+                    </div>
+
+                    <!-- Estimator Form -->
+                    <form th:action="@{/user/estimator}" method="post">
+                        <!-- Location -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Project Location</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-geo-alt text-muted"></i></span>
+                                <input type="text" name="location" class="form-control bg-light" placeholder="e.g. Seattle, WA" th:value="${estimation.location}" required>
+                            </div>
+                            <div class="form-text text-muted" style="font-size: 0.75rem;">Enter city, state to match localized material/labor rates and local builders.</div>
+                        </div>
+
+                        <!-- Plot Size -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Plot Size (Square Feet)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-aspect-ratio text-muted"></i></span>
+                                <input type="number" step="any" name="plotSize" class="form-control bg-light" placeholder="e.g. 1500" th:value="${estimation.plotSize}" required>
+                            </div>
+                        </div>
+
+                        <!-- Number of Floors -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Number of Floors</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="bi bi-layers text-muted"></i></span>
+                                <input type="number" name="floors" class="form-control bg-light" placeholder="e.g. 1" th:value="${estimation.floors != null ? estimation.floors : 1}" min="1" required>
+                            </div>
+                        </div>
+
+                        <!-- Construction Type -->
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-muted">Construction Type</label>
+                            <select name="constructionType" class="form-select bg-light" required>
+                                <option value="Residential" th:selected="${estimation.constructionType == 'Residential'}">Residential (Wood frame/brick)</option>
+                                <option value="Commercial" th:selected="${estimation.constructionType == 'Commercial'}">Commercial (Business offices)</option>
+                                <option value="Steel Frame" th:selected="${estimation.constructionType == 'Steel Frame'}">Steel Frame structure</option>
+                                <option value="Concrete" th:selected="${estimation.constructionType == 'Concrete'}">Reinforced Concrete structure</option>
+                            </select>
+                        </div>
+
+                        <!-- Material Quality -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-muted">Material Quality Tier</label>
+                            <select name="materialQuality" class="form-select bg-light" required>
+                                <option value="Standard" th:selected="${estimation.materialQuality == 'Standard'}">Standard (Cost-effective, reliable)</option>
+                                <option value="Premium" th:selected="${estimation.materialQuality == 'Premium'}">Premium (High-end architectural details)</option>
+                                <option value="Ultra-Luxury" th:selected="${estimation.materialQuality == 'Ultra-Luxury'}">Ultra-Luxury (Custom custom components)</option>
+                            </select>
+                        </div>
+
+                        <!-- Land Status -->
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-muted">Land Status</label>
+                            <select name="landStatus" class="form-select bg-light" required>
+                                <option value="Already Own Land">Already Own Land (Build on existing plot)</option>
+                                <option value="Needs to Buy Land">Needs to Buy Land (Includes land acquisition cost)</option>
+                            </select>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary-custom py-2.5">
+                                <i class="bi bi-cpu-fill me-1"></i> Run AI Estimation
+                            </button>
+                            <a href="/user/dashboard" class="btn btn-secondary-custom py-2.5 text-center text-decoration-none">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

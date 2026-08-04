@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Status | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="#">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a class="btn btn-secondary-custom py-2 px-3" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Container -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 justify-content-center">
+            <div class="col-md-8">
+                
+                <!-- State 1: PENDING -->
+                <div th:if="${builder.verificationStatus == 'PENDING'}" class="card border-0 shadow rounded-4 p-4 bg-white mb-4">
+                    <div class="text-center py-4">
+                        <div class="feature-icon-wrapper mx-auto text-warning mb-3" style="background-color: #fff8eb;">
+                            <i class="bi bi-hourglass-split text-warning" style="font-size: 2.2rem;"></i>
+                        </div>
+                        <h3 class="fw-bold">Verification Pending</h3>
+                        <p class="text-muted">Your construction registration is currently awaiting administrator verification.</p>
+                    </div>
+
+                    <div class="alert alert-warning border-0 small py-3 mb-4">
+                        <i class="bi bi-info-circle-fill"></i> <strong>Note:</strong> We verify contractor licenses with regional housing registries before unlocking dashboard operations. This usually takes 12-24 business hours.
+                    </div>
+
+                    <!-- Submitted Details Panel -->
+                    <div class="bg-light rounded-4 p-4 border">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-folder-check text-primary"></i> Submitted Information</h6>
+                        <div class="row g-3 small">
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Company Name</span>
+                                <strong class="text-dark" th:text="${builder.companyName}">Apex Structures</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Contractor License</span>
+                                <strong class="text-dark" th:text="${builder.licenseNumber}">LIC-987654</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Core Specialization</span>
+                                <strong class="text-dark" th:text="${builder.specialization}">Residential</strong>
+                            </div>
+                            <div class="col-sm-6">
+                                <span class="text-muted d-block">Experience</span>
+                                <strong class="text-dark" th:text="${builder.experienceYears + ' Years'}">5 Years</strong>
+                            </div>
+                            <div class="col-12">
+                                <span class="text-muted d-block">Phone Contact</span>
+                                <strong class="text-dark" th:text="${builder.contactNumber}">+1 555-0199</strong>
+                            </div>
+                            <div class="col-12">
+                                <span class="text-muted d-block">Office Location</span>
+                                <strong class="text-dark" th:text="${builder.location}">123 Builders Lane</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State 2: REJECTED -->
+                <div th:if="${builder.verificationStatus == 'REJECTED'}" class="card border-0 shadow rounded-4 p-4 bg-white mb-4">
+                    <div class="text-center py-4">
+                        <div class="feature-icon-wrapper mx-auto text-danger mb-3" style="background-color: #fdf2f2;">
+                            <i class="bi bi-x-circle-fill text-danger" style="font-size: 2.2rem;"></i>
+                        </div>
+                        <h3 class="fw-bold text-danger">Verification Rejected</h3>
+                        <p class="text-muted">Your contractor registration could not be verified.</p>
+                    </div>
+
+                    <div class="alert alert-danger border-0 small py-3 mb-4">
+                        <i class="bi bi-exclamation-octagon-fill"></i> <strong>Reason:</strong> The contractor license number entered does not match any valid registration records or contains invalid parameters.
+                    </div>
+
+                    <div class="bg-light rounded-4 p-4 border mb-4">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-question-circle text-primary"></i> What should I do next?</h6>
+                        <p class="small text-muted mb-0">
+                            Please contact our administrator support desk at <a href="mailto:support@structify.com" class="text-primary fw-semibold">support@structify.com</a> with scanned copies of your physical license, or check that your submitted license number <code class="text-dark font-monospace" th:text="${builder.licenseNumber}">LIC-987654</code> matches your official documents.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

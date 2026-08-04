@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up Choice | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Selection Body -->
+    <div class="container d-flex flex-column align-items-center justify-content-center min-vh-100 py-5">
+        <div class="text-center mb-5 mt-5">
+            <h2 class="fw-bold">Create your Structify account</h2>
+            <p class="text-muted">Select the account type that suits your construction journey.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center w-100" style="max-width: 800px;">
+            <!-- Option 1: User Sign Up -->
+            <div class="col-md-6">
+                <div class="feature-card text-center h-100 d-flex flex-column justify-content-between p-4 bg-white shadow rounded-4 border-0">
+                    <div>
+                        <div class="feature-icon-wrapper mx-auto text-primary mb-4">
+                            <i class="bi bi-person-fill" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">I am a Client</h4>
+                        <p class="text-muted small">
+                            I want to estimate construction costs, search for vetted builders, schedule consultations, and manage my building project.
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <a href="/register/user" class="btn btn-primary-custom w-100">Sign Up as Client</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Option 2: Builder Sign Up -->
+            <div class="col-md-6">
+                <div class="feature-card text-center h-100 d-flex flex-column justify-content-between p-4 bg-white shadow rounded-4 border-0">
+                    <div>
+                        <div class="feature-icon-wrapper mx-auto text-primary mb-4">
+                            <i class="bi bi-hammer" style="font-size: 2rem;"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">I am a Builder</h4>
+                        <p class="text-muted small">
+                            I want to register my construction firm, display portfolio projects, receive consultation bookings, and connect with clients.
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <a href="/register/builder" class="btn btn-secondary-custom w-100">Register as Builder</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-5">
+            <p class="text-muted small">
+                Already have an account? <a href="/login" class="text-primary fw-semibold text-decoration-none">Sign In</a>
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

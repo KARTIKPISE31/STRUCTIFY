@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Builder Profile & Portfolio | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/notifications" class="btn btn-outline-secondary position-relative p-2 rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-color: rgba(0,0,0,0.08); background: white;">
+                    <i class="bi bi-bell-fill text-muted"></i>
+                    <span th:if="${unreadNotificationsCount > 0}" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" th:text="${unreadNotificationsCount}" style="font-size: 0.7rem; padding: 0.25em 0.5em;">3</span>
+                </a>
+                <a href="/user/builders" class="btn btn-secondary-custom py-2 px-3">
+                    <i class="bi bi-arrow-left"></i> Directory
+                </a>
+                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
+                    <i class="bi bi-person-fill"></i> Client Account
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Container -->
+    <div class="container py-5 mt-5">
+        <!-- Back Link & Header -->
+        <div class="row pt-4 mb-4">
+            <div class="col-12">
+                <a href="/user/builders" class="text-decoration-none text-muted small fw-semibold"><i class="bi bi-chevron-left"></i> Back to Builder Directory</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Side: Profile Information -->
+            <div class="col-lg-8">
+                <!-- Profile Card -->
+                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 mb-4">
+                    <div class="d-flex flex-column flex-md-row align-items-center gap-4">
+                        <!-- Profile Image -->
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border" style="width: 100px; height: 100px; overflow: hidden; flex-shrink: 0;">
+                            <img th:if="${builder.profilePictureUrl != null and !builder.profilePictureUrl.isEmpty()}" th:src="${builder.profilePictureUrl}" class="w-100 h-100 object-fit-cover" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <span style="display: none;" class="fw-bold text-primary fs-3" th:text="${#strings.substring(builder.companyName, 0, 1)}">B</span>
+                            <i th:if="${builder.profilePictureUrl == null or builder.profilePictureUrl.isEmpty()}" class="bi bi-building text-primary fs-2"></i>
+                        </div>
+                        <!-- Profile Header Info -->
+                        <div class="text-center text-md-start flex-grow-1">
+                            <div class="d-flex flex-column flex-md-row align-items-center gap-2 mb-2">
+                                <h3 class="fw-bold mb-0" th:text="${builder.companyName}">Acme Construction</h3>
+                                <span class="badge bg-primary-light text-primary rounded-pill px-3 py-1" th:text="${builder.specialization}">Commercial</span>
+                            </div>
+                            <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-3 text-muted small mb-3">
+                                <span><i class="bi bi-geo-alt-fill text-danger"></i> <span th:text="${builder.location}">Seattle, WA</span></span>
+                                <span>•</span>
+                                <span><i class="bi bi-award-fill text-secondary"></i> Verified Contractor</span>
+                            </div>
+                            <!-- Rating -->
+                            <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2">
+                                <div class="badge bg-warning text-dark px-3 py-1.5 rounded-pill d-flex align-items-center gap-1 fw-bold fs-6">
+                                    <i class="bi bi-star-fill text-dark small"></i>
+                                    <span th:text="${builder.rating != null ? #numbers.formatDecimal(builder.rating, 1, 1) : '0.0'}">4.8</span>
+                                </div>
+                                <span class="text-muted small">Professional Rating</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bio Section -->
+                    <div class="mt-4 pt-4 border-top">
+                        <h5 class="fw-bold mb-3">About the Contractor</h5>
+                        <p class="text-muted" style="white-space: pre-line;" th:text="${builder.bio != null and !builder.bio.trim().isEmpty() ? builder.bio : 'This builder has not provided a detailed business bio yet.'}">
+                            No bio details available.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Portfolio projects section -->
+                <h4 class="fw-bold mb-4 mt-5"><i class="bi bi-images text-primary"></i> Completed Projects Portfolio</h4>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(projects)}" class="card bg-white p-5 shadow-sm rounded-4 border-0 text-center">
+                    <div class="text-muted mb-3" style="font-size: 3rem;">
+                        <i class="bi bi-camera"></i>
+                    </div>
+                    <h5 class="fw-bold">No Projects Uploaded</h5>
+                    <p class="text-muted">This contractor hasn't added past project portfolios to their profile yet.</p>
+                </div>                <!-- Projects List -->
+                <div th:if="${!#lists.isEmpty(projects)}" class="row g-4">
+                    <div th:each="project : ${projects}" class="col-12">
+                        <div class="card bg-white shadow-sm border-0 rounded-4 overflow-hidden">
+                            <div class="row g-0">
+                                <!-- Carousel of Project Images -->
+                                <div class="col-md-5" style="min-height: 250px; background-color: var(--primary-light);">
+                                    <a th:href="@{/projects/{id}(id=${project.id})}" class="d-block h-100 text-decoration-none">
+                                        <!-- Bootstrap Carousel if images exist -->
+                                        <div th:if="${!#lists.isEmpty(project.images)}" th:id="${'carousel-' + project.id}" class="carousel slide h-100" data-bs-ride="carousel">
+                                            <div class="carousel-inner h-100">
+                                                <div th:each="img, iterStat : ${project.images}" class="carousel-item h-100" th:classappend="${iterStat.first} ? 'active'">
+                                                    <img th:src="${img.imageUrl}" class="d-block w-100 h-100 object-fit-cover" alt="Project image" onerror="this.src='https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=600&q=80'">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- Fallback single icon if no images -->
+                                        <div th:if="${#lists.isEmpty(project.images)}" class="d-flex w-100 h-100 align-items-center justify-content-center text-primary" style="font-size: 4rem;">
+                                            <i class="bi bi-building"></i>
+                                        </div>
+                                    </a>
+                                </div>
+
+                                <!-- Project Details -->
+                                <div class="col-md-7">
+                                    <div class="card-body p-4 d-flex flex-column h-100">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <a th:href="@{/projects/{id}(id=${project.id})}" class="text-decoration-none text-dark">
+                                                <h5 class="fw-bold mb-0 text-truncate hover-primary" style="max-width: 250px;" th:text="${project.title}">Project Title</h5>
+                                            </a>
+                                            <span class="badge bg-dark text-white rounded-pill px-3 py-1.5 fw-semibold" th:text="${'₹' + #numbers.formatDecimal(project.budget, 1, 'COMMA', 0, 'POINT')}">₹50,00,000</span>
+                                        </div>
+                                        <div class="d-flex gap-2 align-items-center text-muted small mb-3">
+                                            <span><i class="bi bi-geo-alt-fill text-danger"></i> <span th:text="${project.location}">Chennai</span></span>
+                                            <span class="mx-1">•</span>
+                                            <span><i class="bi bi-calendar-check-fill text-primary"></i> <span th:text="${project.completedDate}">2026-05-10</span></span>
+                                        </div>
+                                        <p class="text-muted small flex-grow-1" th:text="${project.description}">
+                                            Detailed explanation of work completed, structural modifications, and architectural elements.
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                                            <div th:if="${!#lists.isEmpty(project.images)}" class="text-muted small">
+                                                <i class="bi bi-images text-secondary me-1"></i> <span th:text="${#lists.size(project.images) + ' Gallery Photos'}">2 Photos</span>
+                                            </div>
+                                            <a th:href="@{/projects/{id}(id=${project.id})}" class="btn btn-primary-custom btn-sm py-2 px-3 text-white text-decoration-none">
+                                                View Project Page <i class="bi bi-arrow-right ms-1"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Section -->
+                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 mt-5">
+                    <h4 class="fw-bold mb-4"><i class="bi bi-chat-square-text text-primary"></i> Client Reviews & Feedback</h4>
+
+                    <!-- Success or Error Alerts -->
+                    <div th:if="${param.success != null}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+                        Review submitted successfully! Thank you for your feedback.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    <div th:if="${param.error != null}" class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                        Failed to submit review. Please try again.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+
+                    <!-- Review Submission Form -->
+                    <div class="p-3 bg-light rounded-4 mb-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-pencil-square"></i> Leave a Review</h6>
+                        <form th:action="@{/user/builders/{id}/reviews(id=${builder.id})}" method="POST">
+                            <div class="mb-3">
+                                <label for="ratingSelect" class="form-label small fw-semibold text-muted">Rating (Stars)</label>
+                                <select class="form-select rounded-3 border-0 py-2 px-3 bg-white" name="rating" id="ratingSelect" required>
+                                    <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                                    <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                    <option value="3">⭐⭐⭐ (3 - Average)</option>
+                                    <option value="2">⭐⭐ (2 - Below Average)</option>
+                                    <option value="1">⭐ (1 - Poor)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="commentText" class="form-label small fw-semibold text-muted">Comments</label>
+                                <textarea class="form-control rounded-3 border-0 py-2 px-3 bg-white" name="comment" id="commentText" rows="3" placeholder="Share your experience working with this contractor..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary-custom btn-sm px-4">Submit Review</button>
+                        </form>
+                    </div>
+
+                    <!-- Reviews List -->
+                    <div th:if="${#lists.isEmpty(reviews)}" class="text-center py-4 text-muted">
+                        <i class="bi bi-chat-left-dots fs-3"></i>
+                        <p class="mt-2 small">No reviews written for this builder yet.</p>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(reviews)}" class="d-flex flex-column gap-3">
+                        <div th:each="rev : ${reviews}" class="p-3 border-bottom">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="rounded-circle bg-primary-light text-primary d-flex align-items-center justify-content-center border" style="width: 32px; height: 32px; font-size: 0.85rem; font-weight: bold;">
+                                        <span th:text="${rev.user != null ? #strings.substring(rev.user.email, 0, 1).toUpperCase() : 'A'}">U</span>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold small text-dark" th:text="${rev.user != null ? rev.user.email : 'Anonymous'}">client@test.com</div>
+                                        <div class="text-muted" style="font-size: 0.75rem;" th:text="${rev.createdAt}">2026-06-21</div>
+                                    </div>
+                                </div>
+                                <div class="text-warning small">
+                                    <span th:each="star : ${#numbers.sequence(1, rev.rating)}">★</span><span th:if="${rev.rating < 5}" th:each="emptyStar : ${#numbers.sequence(rev.rating + 1, 5)}">☆</span>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-0" style="white-space: pre-line;" th:text="${rev.comment}">
+                                Review comments go here.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Key Metadata & Action Hook -->
+            <div class="col-lg-4">
+                <!-- Contractor Statistics Sidebar Card -->
+                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 mb-4">
+                    <h5 class="fw-bold mb-4">Contractor Info</h5>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-wrapper m-0" style="width: 40px; height: 40px; font-size: 1.1rem; border-radius: 8px;">
+                                <i class="bi bi-briefcase"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Experience</div>
+                                <div class="fw-bold" th:text="${builder.experienceYears + ' Years'}">10 Years</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-wrapper m-0" style="width: 40px; height: 40px; font-size: 1.1rem; border-radius: 8px;">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Budget Range</div>
+                                <div class="fw-bold" th:text="${'₹' + #numbers.formatDecimal(builder.budgetRangeMin, 1, 'COMMA', 0, 'POINT') + ' - ₹' + #numbers.formatDecimal(builder.budgetRangeMax, 1, 'COMMA', 0, 'POINT')}">₹10,00,000 - ₹1,00,00,000</div>
+                            </div>
+                        </div>             </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-wrapper m-0" style="width: 40px; height: 40px; font-size: 1.1rem; border-radius: 8px;">
+                                <i class="bi bi-card-heading"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">License Number</div>
+                                <div class="fw-bold text-uppercase" th:text="${builder.licenseNumber}">LIC-98249-WA</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="feature-icon-wrapper m-0" style="width: 40px; height: 40px; font-size: 1.1rem; border-radius: 8px;">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted small">Contact Number</div>
+                                <div class="fw-bold" th:text="${builder.contactNumber != null and !builder.contactNumber.isEmpty() ? builder.contactNumber : 'N/A'}">+1 (555) 123-4567</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Call to Action: Book Consultation -->
+                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 text-center">
+                    <div class="feature-icon-wrapper mx-auto mb-3 text-primary">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h5 class="fw-bold">Book a Consultation</h5>
+                    <p class="text-muted small">Interested in working together? Request a virtual or in-person consultation with this builder.</p>
+                    
+                    <!-- Appointment hook button (maps to Module 7) -->
+                    <a th:href="@{/user/appointments/book(builderId=${builder.id})}" class="btn btn-primary-custom w-100 py-2.5 mt-2 text-center text-white text-decoration-none">
+                        Schedule Appointment
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

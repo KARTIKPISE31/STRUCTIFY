@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Project | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-custom navbar-expand-lg fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/builder/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/builder/portfolio" class="btn btn-secondary-custom py-2 px-3">
+                    <i class="bi bi-arrow-left"></i> Portfolio
+                </a>
+                <a class="btn btn-secondary-custom py-2 px-3" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 justify-content-center">
+            <div class="col-lg-8">
+                
+                <div class="card bg-white p-4 p-md-5 shadow-sm rounded-4 border-0">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="feature-icon-wrapper m-0 bg-primary-light text-primary" style="width:50px; height:50px; font-size:1.3rem;">
+                            <i class="bi bi-building-up"></i>
+                        </div>
+                        <div>
+                            <h3 class="fw-bold mb-0" th:text="${projectId == null ? 'Add New Project' : 'Edit Project Details'}">Add New Project</h3>
+                            <p class="text-muted small mb-0">Fill in the construction details and upload showcase image links below.</p>
+                        </div>
+                    </div>
+
+                    <!-- Post URL depends on whether projectId is present -->
+                    <form th:action="${projectId == null ? '/builder/portfolio/new' : '/builder/portfolio/' + projectId + '/edit'}" 
+                          th:object="${projectDto}" method="post">
+                        
+                        <div class="row g-3">
+                            <!-- Project Title -->
+                            <div class="col-md-6">
+                                <label for="title" class="form-label fw-semibold small">Project Title</label>
+                                <input type="text" id="title" class="form-control" th:field="*{title}" placeholder="e.g. Modern Residential Villa" th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</div>
+                            </div>
+
+                            <!-- Project Location -->
+                            <div class="col-md-6">
+                                <label for="location" class="form-label fw-semibold small">Project Location</label>
+                                <input type="text" id="location" class="form-control" th:field="*{location}" placeholder="e.g. Los Angeles, CA" th:classappend="${#fields.hasErrors('location')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('location')}" th:errors="*{location}">Location error</div>
+                            </div>
+
+                            <!-- Project Budget -->
+                            <div class="col-md-6">
+                                <label for="budget" class="form-label fw-semibold small">Project Cost / Budget (₹)</label>
+                                <input type="number" id="budget" class="form-control" th:field="*{budget}" placeholder="e.g. 1500000" min="0" step="1" th:classappend="${#fields.hasErrors('budget')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('budget')}" th:errors="*{budget}">Budget error</div>
+                            </div>
+
+                            <!-- Date Completed -->
+                            <div class="col-md-6">
+                                <label for="completedDate" class="form-label fw-semibold small">Completion Date</label>
+                                <input type="date" id="completedDate" class="form-control" th:field="*{completedDate}" th:classappend="${#fields.hasErrors('completedDate')} ? 'is-invalid'">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('completedDate')}" th:errors="*{completedDate}">Completed date error</div>
+                            </div>
+
+                            <!-- Project Description -->
+                            <div class="col-12">
+                                <label for="description" class="form-label fw-semibold small">Project Description</label>
+                                <textarea id="description" class="form-control" th:field="*{description}" rows="4" placeholder="Detail the materials used, plot size, structural highlights, and engineering challenges solved..."></textarea>
+                            </div>
+
+                            <!-- Project Showcase Image URLs -->
+                            <div class="col-12">
+                                <label for="imageUrls" class="form-label fw-semibold small">Showcase Image URLs (One link per line or separated by commas)</label>
+                                <textarea id="imageUrls" class="form-control" th:field="*{imageUrls}" rows="5" placeholder="e.g.&#10;https://images.unsplash.com/photo-1580587771525-78b9dba3b914&#10;https://images.unsplash.com/photo-1541888946425-d81bb19240f5"></textarea>
+                                <div class="form-text text-muted small mt-1">Provide external image URLs to display inside the project card gallery.</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-2 d-flex gap-3">
+                            <button type="submit" class="btn btn-primary-custom flex-grow-1 py-3">
+                                <i class="bi bi-save"></i> Save Project
+                            </button>
+                            <a href="/builder/portfolio" class="btn btn-secondary-custom px-4 py-3">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

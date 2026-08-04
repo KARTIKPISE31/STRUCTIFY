@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verification Queue | Structify Admin</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/dashboard">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-danger text-white py-2 px-3 rounded-pill fw-semibold small">
+                    <i class="bi bi-shield-fill-check"></i> System Administrator
+                </span>
+                <a class="btn btn-secondary-custom py-2 px-3" href="/logout">
+                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Queue Panel Container -->
+    <div class="container py-5 mt-5">
+        <div class="row pt-4 mb-4">
+            <div class="col-12 d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold">Verification Queue</h2>
+                    <p class="text-muted">Review and validate contractor licenses before permitting platform access.</p>
+                </div>
+                <a href="/admin/dashboard" class="btn btn-secondary-custom"><i class="bi bi-arrow-left"></i> Dashboard Portal</a>
+            </div>
+        </div>
+
+        <!-- Feedback Banners -->
+        <div th:if="${param.approved}" class="alert alert-success border-0 small py-2 mb-4">
+            <i class="bi bi-check-circle-fill"></i> Contractor has been successfully approved and verification status set to Active.
+        </div>
+        <div th:if="${param.rejected}" class="alert alert-danger border-0 small py-2 mb-4">
+            <i class="bi bi-x-circle-fill"></i> Contractor application rejected. Verification status set to Denied.
+        </div>
+
+        <div class="card border-0 shadow rounded-4 bg-white p-4">
+            <!-- Empty state check -->
+            <div th:if="${#lists.isEmpty(pendingBuilders)}" class="text-center py-5">
+                <div class="feature-icon-wrapper mx-auto text-success mb-3" style="background-color: #f6fdf9;">
+                    <i class="bi bi-patch-check-fill text-success" style="font-size: 2.2rem;"></i>
+                </div>
+                <h5 class="fw-bold">Queue is Empty</h5>
+                <p class="text-muted small mb-0">All contractor registration requests have been processed. No pending applications remain.</p>
+            </div>
+
+            <!-- Table content -->
+            <div th:if="${!#lists.isEmpty(pendingBuilders)}" class="table-responsive">
+                <table class="table align-middle table-hover mb-0">
+                    <thead class="table-light">
+                        <tr class="small fw-semibold text-muted">
+                            <th>Company & Specialization</th>
+                            <th>License Number</th>
+                            <th>Experience</th>
+                            <th>Contact Info</th>
+                            <th class="text-center">Verification Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="builder : ${pendingBuilders}" class="small">
+                            <!-- Company -->
+                            <td>
+                                <div class="fw-bold text-dark fs-6" th:text="${builder.companyName}">Apex Structures</div>
+                                <span class="badge bg-primary-light text-primary rounded-pill px-2" th:text="${builder.specialization}">Residential</span>
+                            </td>
+                            <!-- License -->
+                            <td>
+                                <code class="font-monospace text-dark bg-light px-2 py-1 rounded border" th:text="${builder.licenseNumber}">LIC-987654</code>
+                            </td>
+                            <!-- Experience -->
+                            <td>
+                                <span th:text="${builder.experienceYears + ' Years'}">5 Years</span>
+                            </td>
+                            <!-- Contact -->
+                            <td>
+                                <div th:text="${builder.contactNumber}">+1 555-0199</div>
+                                <div class="text-muted small" th:text="${builder.location}">123 Builders Lane</div>
+                            </td>
+                            <!-- Actions -->
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <!-- Approve Form -->
+                                    <form th:action="@{/admin/builders/{id}/approve(id=${builder.id})}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-success btn-sm px-3 rounded-pill fw-semibold">
+                                            <i class="bi bi-check-lg"></i> Approve
+                                        </button>
+                                    </form>
+                                    <!-- Reject Form -->
+                                    <form th:action="@{/admin/builders/{id}/reject(id=${builder.id})}" method="POST" class="d-inline">
+                                        <button type="submit" class="btn btn-danger btn-sm px-3 rounded-pill fw-semibold">
+                                            <i class="bi bi-x-lg"></i> Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

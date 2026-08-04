@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Structify</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/">
+                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Sign In Container -->
+    <div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
+        <div class="card border-0 shadow-lg p-4 bg-white rounded-4 w-100 mt-5" style="max-width: 450px;">
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    <div class="feature-icon-wrapper mx-auto text-primary mb-3">
+                        <i class="bi bi-shield-lock" style="font-size: 1.8rem;"></i>
+                    </div>
+                    <h3 class="fw-bold">Welcome Back</h3>
+                    <p class="text-muted small">Sign in to manage your construction activities</p>
+                </div>
+
+                <!-- Alert Banners -->
+                <!-- Error Login -->
+                <div th:if="${param.error}" class="alert alert-danger border-0 small py-2 mb-3">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Invalid email address or password.
+                </div>
+                <!-- Successfully Registered -->
+                <div th:if="${param.registered}" class="alert alert-success border-0 small py-2 mb-3">
+                    <i class="bi bi-check-circle-fill"></i> Account created! You can now log in.
+                </div>
+                <!-- Successfully Logged Out -->
+                <div th:if="${param.logout}" class="alert alert-info border-0 small py-2 mb-3">
+                    <i class="bi bi-info-circle-fill"></i> You have logged out successfully.
+                </div>
+
+                <!-- Interactive Demo Link Banner -->
+                <div class="p-3 bg-light rounded-3 mb-4 border text-center">
+                    <div class="text-muted small fw-semibold mb-1"><i class="bi bi-display me-1"></i> Want to preview the app features?</div>
+                    <a href="/demo" class="btn btn-outline-primary btn-sm rounded-pill py-1 px-3 text-nowrap mt-1" style="font-size: 0.85rem;">
+                        <i class="bi bi-eye-fill me-1"></i> Explore Interactive Demo Showcase
+                    </a>
+                </div>
+
+                <!-- Form -->
+                <form th:action="@{/login}" method="POST" class="needs-validation" novalidate>
+                    <!-- Email field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold text-dark">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+                            <input type="email" id="email" name="email" class="form-control bg-light border-start-0" placeholder="name@example.com" required>
+                        </div>
+                    </div>
+
+                    <!-- Password field -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="password" class="form-label small fw-semibold text-dark mb-0">Password</label>
+                            <a href="/forgot-password" class="text-primary small text-decoration-none">Forgot Password?</a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-muted"></i></span>
+                            <input type="password" id="password" name="password" class="form-control bg-light border-start-0" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <!-- Remember me / Session -->
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" class="form-check-input" id="remember-me" name="remember-me">
+                        <label class="form-check-label small text-muted" for="remember-me">Remember my session</label>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fs-6">Sign In</button>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">
+                        Don't have an account? <a href="/register" class="text-primary fw-semibold text-decoration-none">Get Started</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillLogin(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+        }
+    </script>
+</body>
+</html>
