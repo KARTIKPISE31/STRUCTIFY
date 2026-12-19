@@ -29,6 +29,9 @@ public class ReviewController {
     @Autowired
     private ReviewService reviewService;
 
+    @Autowired
+    private com.structify.service.AppointmentService appointmentService;
+
     @PostMapping("/user/builders/{id}/reviews")
     public String addReview(
             @PathVariable("id") UUID builderId,
@@ -50,11 +53,20 @@ public class ReviewController {
             return "redirect:/user/builders";
         }
 
+        Builder builder = builderOpt.get();
+        if (builder.getUser().getId().equals(user.getId())) {
+            return "redirect:/user/builders/" + builderId + "?error=self_review";
+        }
+
+        if (!appointmentService.hasConfirmedConsultation(user.getId(), builder.getId())) {
+            return "redirect:/user/builders/" + builderId + "?error=not_eligible";
+        }
+
         if (rating == null || rating < 1 || rating > 5) {
             return "redirect:/user/builders/" + builderId + "?error=invalid_rating";
         }
 
-        reviewService.submitReview(user, builderOpt.get(), rating, comment != null ? comment.trim() : "");
+        reviewService.submitReview(user, builder, rating, comment != null ? comment.trim() : "");
 
         return "redirect:/user/builders/" + builderId + "?success=review_added";
     }

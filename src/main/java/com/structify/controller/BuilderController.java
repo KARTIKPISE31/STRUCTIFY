@@ -1,108 +1,117 @@
 package com.structify.controller;
 
 import com.structify.dto.ProjectDto;
+import com.structify.model.Appointment;
 import com.structify.model.Builder;
 import com.structify.model.Project;
 import com.structify.model.ProjectImage;
 import com.structify.model.User;
-import com.structify.repository.UserRepository;
+import com.structify.service.AppointmentService;
 import com.structify.service.BuilderService;
+import com.structify.service.FileStorageService;
 import com.structify.service.ProjectService;
+import com.structify.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.math.BigDecimal;
 import java.security.Principal;
-import java.util.Optional;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Controller
+@RequestMapping("/builder")
 public class BuilderController {
-
-    @Autowired
-    private UserRepository userRepository;
 
     @Autowired
     private BuilderService builderService;
 
     @Autowired
+    private UserService userService;
+
+    @Autowired
     private ProjectService projectService;
 
-    /**
-     * Checks builder's license verification status. If pending or rejected, forwards to /builder/verify.
-     * Otherwise, shows dashboard metrics and stats.
-     */
-    @GetMapping("/builder/dashboard")
-    public String builderDashboard(Principal principal, Model model) {
-        if (principal == null) {
+    @Autowired
+    private AppointmentService appointmentService;
+
+    @Autowired
+    private FileStorageService fileStorageService;
+
+    private Builder getAuthenticatedBuilder(Principal principal) {
+        if (principal == null) return null;
+        User user = userService.findByEmail(principal.getName());
+        if (user == null) return null;
+        return builderService.findByUserId(user.getId()).orElse(null);
+    }
+
+    private int calculateProfileCompleteness(Builder builder) {
+        int filled = 0;
+        int total = 8;
+        if (notBlank(builder.getCompanyName())) filled++;
+        if (notBlank(builder.getLicenseNumber())) filled++;
+        if (notBlank(builder.getSpecialization())) filled++;
+        if (notBlank(builder.getLocation())) filled++;
+        if (notBlank(builder.getContactNumber())) filled++;
+        if (notBlank(builder.getBio())) filled++;
+        if (notBlank(builder.getProfilePictureUrl())) filled++;
+        if (builder.getBudgetRangeMax() != null && builder.getBudgetRangeMax().compareTo(BigDecimal.ZERO) > 0) filled++;
+        return (int) Math.round((filled * 100.0) / total);
+    }
+
+    private boolean notBlank(String s) {
+        return s != null && !s.trim().isEmpty();
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(Principal principal, Model model) {
+        Builder builder = getAuthenticatedBuilder(principal);
+        if (builder == null) {
             return "redirect:/login";
         }
 
-        User user = userRepository.findByEmail(principal.getName())
-                .orElseThrow(() -> new IllegalStateException("Logged-in user not found."));
-
-        Optional<Builder> builderOpt = builderService.findByUserId(user.getId());
-        if (builderOpt.isEmpty()) {
-            return "redirect:/login?logout=true";
-        }
-
-        Builder builder = builderOpt.get();
-        model.addAttribute("builder", builder);
-
-        // Redirect pending or rejected builders to the status info screen
-        if (!"APPROVED".equals(builder.getVerificationStatus())) {
+        if (!"APPROVED".equalsIgnoreCase(builder.getVerificationStatus())) {
             return "redirect:/builder/verify";
         }
 
-        // Calculate profile completeness score
-        int completed = 0;
-        int totalFields = 6;
-        if (builder.getCompanyName() != null && !builder.getCompanyName().trim().isEmpty()) completed++;
-        if (builder.getLocation() != null && !builder.getLocation().trim().isEmpty()) completed++;
-        if (builder.getContactNumber() != null && !builder.getContactNumber().trim().isEmpty()) completed++;
-        if (builder.getSpecialization() != null && !builder.getSpecialization().trim().isEmpty()) completed++;
-        if (builder.getBio() != null && !builder.getBio().trim().isEmpty()) completed++;
-        if (builder.getProfilePictureUrl() != null && !builder.getProfilePictureUrl().trim().isEmpty()) completed++;
-        int profileCompleteness = (completed * 100) / totalFields;
+        List<Project> projects = projectService.getPortfolioByBuilder(builder.getId());
+        List<Appointment> appointments = appointmentService.getBuilderAppointments(builder.getId());
 
-        // Fetch portfolio statistics
-        long projectCount = projectService.getProjectCount(builder.getId());
+        long pendingAppointments = appointments.stream()
+                .filter(a -> "PENDING".equalsIgnoreCase(a.getStatus()))
+                .count();
 
-        model.addAttribute("profileCompleteness", profileCompleteness);
-        model.addAttribute("projectCount", projectCount);
+        model.addAttribute("builder", builder);
+        model.addAttribute("projectCount", projects.size());
+        model.addAttribute("projectsCount", projects.size());
+        model.addAttribute("profileCompleteness", calculateProfileCompleteness(builder));
+        model.addAttribute("appointmentsCount", appointments.size());
+        model.addAttribute("pendingAppointmentsCount", pendingAppointments);
+        model.addAttribute("recentAppointments", appointments.stream().limit(5).toList());
 
         return "builder/dashboard";
     }
 
-    /**
-     * Displays a status screen for pending or rejected builders.
-     */
-    @GetMapping("/builder/verify")
-    public String verificationStatusPage(Principal principal, Model model) {
-        if (principal == null) {
+    @GetMapping("/verify")
+    public String verifyStatus(Principal principal, Model model) {
+        Builder builder = getAuthenticatedBuilder(principal);
+        if (builder == null) {
             return "redirect:/login";
         }
-
-        User user = userRepository.findByEmail(principal.getName())
-                .orElseThrow(() -> new IllegalStateException("Logged-in user not found."));
-
-        Optional<Builder> builderOpt = builderService.findByUserId(user.getId());
-        if (builderOpt.isEmpty()) {
-            return "redirect:/login?logout=true";
-        }
-
-        model.addAttribute("builder", builderOpt.get());
+        model.addAttribute("builder", builder);
         return "builder/verify";
     }
 
-    /**
-     * Display profile settings form.
-     */
-    @GetMapping("/builder/profile")
-    public String editProfileForm(Principal principal, Model model) {
+    @GetMapping("/profile")
+    public String profile(Principal principal, Model model) {
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
@@ -111,189 +120,243 @@ public class BuilderController {
         return "builder/profile";
     }
 
-    /**
-     * Process profile updates.
-     */
-    @PostMapping("/builder/profile")
-    public String updateProfile(Principal principal, @ModelAttribute("builder") Builder profileData, Model model) {
+    @PostMapping("/profile")
+    public String updateProfile(
+            @RequestParam("companyName") String companyName,
+            @RequestParam(value = "bio", required = false) String bio,
+            @RequestParam("specialization") String specialization,
+            @RequestParam("location") String location,
+            @RequestParam("budgetRangeMin") BigDecimal budgetRangeMin,
+            @RequestParam("budgetRangeMax") BigDecimal budgetRangeMax,
+            @RequestParam("contactNumber") String contactNumber,
+            @RequestParam("experienceYears") Integer experienceYears,
+            @RequestParam(value = "profilePictureUrl", required = false) String profilePictureUrl,
+            @RequestParam(value = "profileImageFile", required = false) MultipartFile profileImageFile,
+            @RequestParam(value = "licenseDocumentFile", required = false) MultipartFile licenseDocumentFile,
+            Principal principal,
+            RedirectAttributes redirectAttributes) {
+
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
 
-        if (profileData.getBudgetRangeMin() != null) {
-            profileData.setBudgetRangeMin(profileData.getBudgetRangeMin().divide(java.math.BigDecimal.valueOf(84), 2, java.math.RoundingMode.HALF_UP));
-        }
-        if (profileData.getBudgetRangeMax() != null) {
-            profileData.setBudgetRangeMax(profileData.getBudgetRangeMax().divide(java.math.BigDecimal.valueOf(84), 2, java.math.RoundingMode.HALF_UP));
+        try {
+            if (budgetRangeMin != null && budgetRangeMax != null && budgetRangeMin.compareTo(budgetRangeMax) > 0) {
+                redirectAttributes.addFlashAttribute("errorMsg", "Minimum budget cannot exceed maximum budget.");
+                return "redirect:/builder/profile";
+            }
+
+            builder.setCompanyName(companyName.trim());
+            builder.setBio(bio != null ? bio.trim() : "");
+            builder.setSpecialization(specialization.trim());
+            builder.setLocation(location.trim());
+            builder.setBudgetRangeMin(budgetRangeMin);
+            builder.setBudgetRangeMax(budgetRangeMax);
+            builder.setContactNumber(contactNumber.trim());
+            builder.setExperienceYears(experienceYears);
+
+            if (profileImageFile != null && !profileImageFile.isEmpty()) {
+                String uploadedUrl = fileStorageService.storeImage(profileImageFile, "profiles");
+                builder.setProfilePictureUrl(uploadedUrl);
+            } else if (profilePictureUrl != null && !profilePictureUrl.trim().isEmpty()) {
+                builder.setProfilePictureUrl(profilePictureUrl.trim());
+            }
+
+            if (licenseDocumentFile != null && !licenseDocumentFile.isEmpty()) {
+                String docUrl = fileStorageService.storeDocument(licenseDocumentFile, "licenses");
+                builder.setLicenseDocumentUrl(docUrl);
+            }
+
+            builderService.saveBuilder(builder);
+            redirectAttributes.addFlashAttribute("successMsg", "Profile updated successfully!");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("errorMsg", e.getMessage());
         }
 
-        builderService.updateProfile(builder.getId(), profileData);
-        Builder updated = builderService.findByUserId(builder.getUser().getId())
-                .orElseThrow(() -> new IllegalStateException("Updated builder not found."));
-
-        model.addAttribute("builder", updated);
-        model.addAttribute("successMsg", "Your business profile has been updated successfully.");
-        return "builder/profile";
+        return "redirect:/builder/profile";
     }
 
-    /**
-     * Display past completed projects list.
-     */
-    @GetMapping("/builder/portfolio")
-    public String viewPortfolio(Principal principal, Model model) {
+    @GetMapping("/portfolio")
+    public String portfolio(Principal principal, Model model) {
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
-
+        List<Project> projects = projectService.getPortfolioByBuilder(builder.getId());
         model.addAttribute("builder", builder);
-        model.addAttribute("projects", projectService.getPortfolioByBuilder(builder.getId()));
+        model.addAttribute("projects", projects);
         return "builder/portfolio";
     }
 
-    /**
-     * Display project creation form.
-     */
-    @GetMapping("/builder/portfolio/new")
+    @GetMapping("/portfolio/new")
     public String newProjectForm(Principal principal, Model model) {
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
-
-        model.addAttribute("builder", builder);
         model.addAttribute("projectDto", new ProjectDto());
+        model.addAttribute("projectId", null);
+        model.addAttribute("builder", builder);
         return "builder/project-form";
     }
 
-    /**
-     * Process new project registration.
-     */
-    @PostMapping("/builder/portfolio/new")
-    public String saveProject(Principal principal, @Valid @ModelAttribute("projectDto") ProjectDto projectDto, BindingResult result, Model model) {
+    @PostMapping("/portfolio/new")
+    public String createProject(
+            @Valid @ModelAttribute("projectDto") ProjectDto projectDto,
+            BindingResult result,
+            @RequestParam(value = "imageFiles", required = false) MultipartFile[] imageFiles,
+            Principal principal,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
 
         if (result.hasErrors()) {
+            model.addAttribute("projectId", null);
             model.addAttribute("builder", builder);
             return "builder/project-form";
         }
 
-        if (projectDto.getBudget() != null) {
-            projectDto.setBudget(projectDto.getBudget().divide(java.math.BigDecimal.valueOf(84), 2, java.math.RoundingMode.HALF_UP));
+        try {
+            appendUploadedImages(projectDto, imageFiles);
+            projectService.saveProject(builder, projectDto);
+            redirectAttributes.addFlashAttribute("successMsg", "Project added to your portfolio!");
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMsg", e.getMessage());
+            model.addAttribute("projectId", null);
+            model.addAttribute("builder", builder);
+            return "builder/project-form";
         }
 
-        projectService.saveProject(builder, projectDto);
         return "redirect:/builder/portfolio";
     }
 
-    /**
-     * Display project modification form.
-     */
-    @GetMapping("/builder/portfolio/{id}/edit")
+    @GetMapping("/portfolio/{id}/edit")
     public String editProjectForm(@PathVariable("id") UUID id, Principal principal, Model model) {
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
-
-        Project project = projectService.getProjectById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Project not found with ID: " + id));
-
-        if (!project.getBuilder().getId().equals(builder.getId())) {
+        Project project = projectService.getProjectById(id).orElse(null);
+        if (project == null || !project.getBuilder().getId().equals(builder.getId())) {
             return "redirect:/builder/portfolio";
         }
 
-        ProjectDto dto = new ProjectDto();
-        dto.setTitle(project.getTitle());
-        dto.setDescription(project.getDescription());
-        if (project.getBudget() != null) {
-            dto.setBudget(project.getBudget().multiply(java.math.BigDecimal.valueOf(84)).setScale(0, java.math.RoundingMode.HALF_UP));
-        }
-        dto.setLocation(project.getLocation());
-        dto.setCompletedDate(project.getCompletedDate());
-
-        String urls = project.getImages().stream()
+        String existingUrls = project.getImages().stream()
                 .map(ProjectImage::getImageUrl)
                 .collect(Collectors.joining("\n"));
-        dto.setImageUrls(urls);
+        ProjectDto dto = new ProjectDto(
+                project.getTitle(),
+                project.getDescription(),
+                project.getBudget(),
+                project.getLocation(),
+                project.getCompletedDate(),
+                existingUrls
+        );
 
-        model.addAttribute("builder", builder);
         model.addAttribute("projectDto", dto);
-        model.addAttribute("projectId", id);
+        model.addAttribute("projectId", project.getId());
+        model.addAttribute("builder", builder);
         return "builder/project-form";
     }
 
-    /**
-     * Process project changes.
-     */
-    @PostMapping("/builder/portfolio/{id}/edit")
-    public String updateProject(@PathVariable("id") UUID id, Principal principal, @Valid @ModelAttribute("projectDto") ProjectDto projectDto, BindingResult result, Model model) {
+    @PostMapping("/portfolio/{id}/edit")
+    public String updateProject(
+            @PathVariable("id") UUID id,
+            @Valid @ModelAttribute("projectDto") ProjectDto projectDto,
+            BindingResult result,
+            @RequestParam(value = "imageFiles", required = false) MultipartFile[] imageFiles,
+            Principal principal,
+            Model model,
+            RedirectAttributes redirectAttributes) {
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
-
-        Project project = projectService.getProjectById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Project not found with ID: " + id));
-
-        if (!project.getBuilder().getId().equals(builder.getId())) {
+        Project existing = projectService.getProjectById(id).orElse(null);
+        if (existing == null || !existing.getBuilder().getId().equals(builder.getId())) {
             return "redirect:/builder/portfolio";
         }
 
         if (result.hasErrors()) {
-            model.addAttribute("builder", builder);
             model.addAttribute("projectId", id);
+            model.addAttribute("builder", builder);
             return "builder/project-form";
         }
 
-        if (projectDto.getBudget() != null) {
-            projectDto.setBudget(projectDto.getBudget().divide(java.math.BigDecimal.valueOf(84), 2, java.math.RoundingMode.HALF_UP));
+        try {
+            appendUploadedImages(projectDto, imageFiles);
+            projectService.updateProject(id, projectDto);
+            redirectAttributes.addFlashAttribute("successMsg", "Project updated successfully!");
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("errorMsg", e.getMessage());
+            model.addAttribute("projectId", id);
+            model.addAttribute("builder", builder);
+            return "builder/project-form";
         }
 
-        projectService.updateProject(id, projectDto);
         return "redirect:/builder/portfolio";
     }
 
-    /**
-     * Process project deletion.
-     */
-    @PostMapping("/builder/portfolio/{id}/delete")
-    public String deleteProject(@PathVariable("id") UUID id, Principal principal) {
+    @PostMapping("/portfolio/save")
+    public String saveProjectLegacy(
+            @RequestParam(value = "id", required = false) UUID id,
+            @RequestParam("title") String title,
+            @RequestParam("description") String description,
+            @RequestParam("cost") BigDecimal cost,
+            @RequestParam("location") String location,
+            @RequestParam(value = "imageUrl", required = false) String imageUrl,
+            Principal principal) {
+
         Builder builder = getAuthenticatedBuilder(principal);
         if (builder == null) {
             return "redirect:/login";
         }
 
-        Project project = projectService.getProjectById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Project not found with ID: " + id));
-
-        if (!project.getBuilder().getId().equals(builder.getId())) {
-            return "redirect:/builder/portfolio";
+        ProjectDto dto = new ProjectDto(title, description, cost, location, null, imageUrl);
+        if (id != null) {
+            Project existing = projectService.getProjectById(id).orElse(null);
+            if (existing != null && existing.getBuilder().getId().equals(builder.getId())) {
+                projectService.updateProject(id, dto);
+            }
+        } else {
+            projectService.saveProject(builder, dto);
         }
 
-        projectService.deleteProject(id);
         return "redirect:/builder/portfolio";
     }
 
-    private Builder getAuthenticatedBuilder(Principal principal) {
-        if (principal == null) {
-            return null;
+    @PostMapping("/portfolio/{id}/delete")
+    public String deleteProject(@PathVariable("id") UUID id, Principal principal) {
+        Builder builder = getAuthenticatedBuilder(principal);
+        if (builder != null) {
+            Project project = projectService.getProjectById(id).orElse(null);
+            if (project != null && project.getBuilder().getId().equals(builder.getId())) {
+                projectService.deleteProject(id);
+            }
         }
-        User user = userRepository.findByEmail(principal.getName()).orElse(null);
-        if (user == null) {
-            return null;
+        return "redirect:/builder/portfolio";
+    }
+
+    private void appendUploadedImages(ProjectDto dto, MultipartFile[] imageFiles) {
+        if (imageFiles == null || imageFiles.length == 0) {
+            return;
         }
-        Builder builder = builderService.findByUserId(user.getId()).orElse(null);
-        if (builder == null) {
-            return null;
+        List<String> urls = new ArrayList<>();
+        if (dto.getImageUrls() != null && !dto.getImageUrls().trim().isEmpty()) {
+            urls.add(dto.getImageUrls().trim());
         }
-        if (!"APPROVED".equals(builder.getVerificationStatus())) {
-            return null;
+        for (MultipartFile file : imageFiles) {
+            if (file != null && !file.isEmpty()) {
+                String stored = fileStorageService.storeImage(file, "projects");
+                if (stored != null) {
+                    urls.add(stored);
+                }
+            }
         }
-        return builder;
+        dto.setImageUrls(String.join("\n", urls));
     }
 }

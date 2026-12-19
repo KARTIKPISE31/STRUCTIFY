@@ -19,8 +19,15 @@ public class ChatSession {
     @Column(nullable = false, length = 255)
     private String title;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = OffsetDateTime.now();
+        }
+    }
 
     public ChatSession() {}
 

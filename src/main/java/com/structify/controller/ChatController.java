@@ -8,6 +8,7 @@ import com.structify.repository.ChatSessionRepository;
 import com.structify.repository.UserRepository;
 import com.structify.service.GeminiService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -16,9 +17,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Controller
@@ -50,7 +54,6 @@ public class ChatController {
             return "redirect:/login";
         }
 
-        // Fetch all previous sessions for the sidebar list
         List<ChatSession> sessions = chatSessionRepository.findByUserIdOrderByCreatedAtDesc(user.getId());
         model.addAttribute("sessions", sessions);
 
@@ -85,35 +88,64 @@ public class ChatController {
             return "redirect:/user/chat" + (sessionId != null ? "?sessionId=" + sessionId : "");
         }
 
+        ChatResult result = processMessage(user, message.trim(), sessionId);
+        return "redirect:/user/chat?sessionId=" + result.session().getId();
+    }
+
+    @PostMapping("/send-ajax")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> sendMessageAjax(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestParam("message") String message,
+            @RequestParam(value = "sessionId", required = false) UUID sessionId) {
+
+        if (userDetails == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "Please sign in again."));
+        }
+        User user = userRepository.findByEmail(userDetails.getUsername()).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(401).body(Map.of("error", "Account not found."));
+        }
+        if (message == null || message.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Message cannot be empty."));
+        }
+
+        ChatResult result = processMessage(user, message.trim(), sessionId);
+
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("sessionId", result.session().getId().toString());
+        payload.put("sessionTitle", result.session().getTitle());
+        payload.put("isNewSession", result.isNewSession());
+        payload.put("aiResponse", result.aiResponse());
+        return ResponseEntity.ok(payload);
+    }
+
+    private record ChatResult(ChatSession session, String aiResponse, boolean isNewSession) {}
+
+    private ChatResult processMessage(User user, String trimmedMessage, UUID sessionId) {
         ChatSession session = null;
+        boolean isNew = false;
         if (sessionId != null) {
             session = chatSessionRepository.findById(sessionId).orElse(null);
         }
 
-        // If no session exists, create a new one
         if (session == null) {
-            String title = message.trim();
-            if (title.length() > 30) {
-                title = title.substring(0, 27) + "...";
-            }
-            session = new ChatSession(user, title);
-            session = chatSessionRepository.save(session);
+            String title = trimmedMessage.length() > 30
+                    ? trimmedMessage.substring(0, 27) + "..."
+                    : trimmedMessage;
+            session = chatSessionRepository.save(new ChatSession(user, title));
+            isNew = true;
         }
 
-        // Save USER message
-        ChatHistory userMsg = new ChatHistory(user, session, message.trim(), "USER");
+        ChatHistory userMsg = new ChatHistory(user, session, trimmedMessage, "USER");
         chatHistoryRepository.save(userMsg);
 
-        // Fetch complete chat history for Gemini context (only for this session!)
         List<ChatHistory> history = chatHistoryRepository.findBySessionIdOrderByCreatedAtAsc(session.getId());
+        String aiResponse = geminiService.generateChatResponse(history, trimmedMessage);
 
-        // Generate response
-        String aiResponse = geminiService.generateChatResponse(history, message.trim());
-
-        // Save AI response
         ChatHistory aiMsg = new ChatHistory(user, session, aiResponse, "AI");
         chatHistoryRepository.save(aiMsg);
 
-        return "redirect:/user/chat?sessionId=" + session.getId();
+        return new ChatResult(session, aiResponse, isNew);
     }
 }

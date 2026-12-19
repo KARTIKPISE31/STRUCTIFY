@@ -8,173 +8,130 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="bg-admin-dashboard">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/dashboard">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
             <div class="d-flex align-items-center gap-3">
-                <span class="badge bg-danger text-white py-2 px-3 rounded-pill fw-semibold small">
-                    <i class="bi bi-shield-fill-check"></i> System Administrator
+                <span class="badge bg-danger text-white py-2 px-3">
+                    <i class="bi bi-shield-fill-check me-1"></i> System Administrator
                 </span>
-                <a class="btn btn-secondary-custom py-2 px-3" href="/logout">
-                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                <a class="btn btn-outline-custom btn-sm" href="/logout">
+                    <i class="bi bi-box-arrow-right me-1"></i> Sign Out
                 </a>
             </div>
         </div>
     </nav>
 
     <!-- Dashboard Body -->
-    <div class="container py-5 mt-5">
-        <div class="row pt-4 mb-4">
+    <div class="container py-5">
+        <div class="row mb-4 animate-fade-in">
             <div class="col-12">
-                <h2 class="fw-bold">Welcome, System Admin</h2>
-                <p class="text-muted">Manage system users, approve or reject pending builder applications, and moderate contractor reviews.</p>
+                <h2 class="font-heading mb-1">Welcome, System Administrator</h2>
+                <p class="text-muted small">Manage platform users, approve contractor license applications, and oversee system operations.</p>
             </div>
         </div>
 
         <!-- Statistics Section -->
-        <div class="row g-4 mb-5">
+        <div class="row g-4 mb-5 animate-scale">
             <!-- Total Users Card -->
             <div class="col-md-3">
-                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-custom p-4 h-100">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="p-3 text-primary rounded-3" style="font-size: 1.5rem; background-color: var(--primary-light);">
+                        <div class="stat-icon-wrapper stat-icon-indigo" style="width:48px; height:48px; font-size:1.3rem;">
                             <i class="bi bi-people-fill"></i>
                         </div>
                         <div>
-                            <p class="text-muted mb-0 small">Total Users</p>
-                            <h3 class="fw-bold mb-0" th:text="${totalUsers}">0</h3>
+                            <p class="text-muted mb-0 small">Total Accounts</p>
+                            <h3 class="font-heading mb-0" th:text="${totalUsers}">0</h3>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- Clients Card -->
             <div class="col-md-3">
-                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-custom p-4 h-100">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="p-3 text-success rounded-3" style="font-size: 1.5rem; background-color: #e6f4ea; color: #1e7e34 !important;">
+                        <div class="stat-icon-wrapper stat-icon-emerald" style="width:48px; height:48px; font-size:1.3rem;">
                             <i class="bi bi-person-fill"></i>
                         </div>
                         <div>
-                            <p class="text-muted mb-0 small">Client Profiles</p>
-                            <h3 class="fw-bold mb-0" th:text="${clientCount}">0</h3>
+                            <p class="text-muted mb-0 small">Homeowners / Clients</p>
+                            <h3 class="font-heading mb-0" th:text="${clientCount}">0</h3>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- Builders/Contractors Card -->
             <div class="col-md-3">
-                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-custom p-4 h-100">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="p-3 text-info rounded-3" style="font-size: 1.5rem; background-color: #e0f7fa; color: #00838f !important;">
+                        <div class="stat-icon-wrapper stat-icon-indigo" style="width:48px; height:48px; font-size:1.3rem;">
                             <i class="bi bi-hammer"></i>
                         </div>
                         <div>
                             <p class="text-muted mb-0 small">Contractors</p>
-                            <h3 class="fw-bold mb-0" th:text="${builderCount}">0</h3>
+                            <h3 class="font-heading mb-0" th:text="${builderCount}">0</h3>
                         </div>
                     </div>
                 </div>
             </div>
             <!-- Pending Approvals Card -->
             <div class="col-md-3">
-                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 bg-white">
+                <div class="card-custom p-4 h-100">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="p-3 text-warning rounded-3" style="font-size: 1.5rem; background-color: #fef7e0; color: #b06000 !important;">
+                        <div class="stat-icon-wrapper stat-icon-amber" style="width:48px; height:48px; font-size:1.3rem;">
                             <i class="bi bi-hourglass-split"></i>
                         </div>
                         <div>
                             <p class="text-muted mb-0 small">Pending Approvals</p>
-                            <h3 class="fw-bold mb-0" th:text="${pendingVerifications}">0</h3>
+                            <h3 class="font-heading mb-0" th:text="${pendingVerifications}">0</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 animate-scale">
             <!-- Card 1: Builder Verification Queue -->
-            <div class="col-md-4">
-                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
-                    <div class="feature-icon-wrapper text-danger mb-3">
+            <div class="col-md-6">
+                <div class="card-custom p-4 h-100 card-hover-lift">
+                    <div class="stat-icon-wrapper stat-icon-amber mb-3" style="width:48px; height:48px; font-size:1.3rem;">
                         <i class="bi bi-patch-check-fill"></i>
                     </div>
-                    <h5 class="fw-bold">Verification Queue</h5>
-                    <p class="text-muted small">Examine builder licenses, check credentials, and approve builders to grant verified badges.</p>
-                    <a href="/admin/verify-queue" class="btn btn-secondary-custom btn-sm mt-3 w-100">Review Queue</a>
+                    <h5 class="font-heading">Verification Queue</h5>
+                    <p class="text-muted small mb-4">Examine contractor licenses, check credentials, and approve builder profiles to grant verified badges.</p>
+                    <a href="/admin/verify-queue" class="btn btn-indigo btn-sm w-100 mt-auto text-center text-decoration-none">
+                        <i class="bi bi-shield-check me-1"></i> Review License Queue
+                    </a>
                 </div>
             </div>
 
             <!-- Card 2: User Account List -->
-            <div class="col-md-4">
-                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
-                    <div class="feature-icon-wrapper text-danger mb-3">
+            <div class="col-md-6">
+                <div class="card-custom p-4 h-100 card-hover-lift">
+                    <div class="stat-icon-wrapper stat-icon-indigo mb-3" style="width:48px; height:48px; font-size:1.3rem;">
                         <i class="bi bi-people-fill"></i>
                     </div>
-                    <h5 class="fw-bold">User Accounts</h5>
-                    <p class="text-muted small">Monitor all registered builders and clients. Enable or block accounts violating platform policies.</p>
-                    <a href="/admin/users" class="btn btn-secondary-custom btn-sm mt-3 w-100">Manage Users</a>
-                </div>
-            </div>
-
-            <!-- Card 3: Review Moderation Board -->
-            <div class="col-md-4">
-                <div class="feature-card bg-white p-4 shadow rounded-4 border-0 h-100">
-                    <div class="feature-icon-wrapper text-danger mb-3">
-                        <i class="bi bi-chat-square-text-fill"></i>
-                    </div>
-                    <h5 class="fw-bold">Review Moderations</h5>
-                    <p class="text-muted small">Moderate client-submitted reviews. Flag, delete, or approve reviews containing dispute resolutions.</p>
-                    <a href="/admin/reviews" class="btn btn-secondary-custom btn-sm mt-3 w-100 disabled">Moderate Reviews (Module 11)</a>
+                    <h5 class="font-heading">User Accounts Management</h5>
+                    <p class="text-muted small mb-4">Monitor all registered contractors and client accounts. Block or unblock access based on policy compliance.</p>
+                    <a href="/admin/users" class="btn btn-indigo btn-sm w-100 mt-auto text-center text-decoration-none">
+                        <i class="bi bi-gear-fill me-1"></i> Manage User Accounts
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Script for smooth micro-interactive card transitions -->
-    <script>
-        function initFeatureCards() {
-            document.querySelectorAll('.feature-card').forEach(card => {
-                card.style.cursor = 'pointer';
-                card.addEventListener('click', function(e) {
-                    const link = this.querySelector('a.btn-primary-custom, a');
-                    if (!link) return;
-                    
-                    const targetUrl = link.getAttribute('href');
-                    if (!targetUrl || targetUrl.startsWith('#') || link.classList.contains('disabled')) return;
-                    
-                    // Prevent normal redirection to play animation
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    const iconWrapper = this.querySelector('.feature-icon-wrapper');
-                    if (iconWrapper) {
-                        iconWrapper.classList.add('icon-clicked-active');
-                    }
-                    
-                    // Card press feel
-                    this.style.transform = 'scale(0.97)';
-                    this.style.transition = 'all 0.15s ease';
-                    
-                    setTimeout(() => {
-                        window.location.href = targetUrl;
-                    }, 350);
-                });
-            });
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initFeatureCards);
-        } else {
-            initFeatureCards();
-        }
-    </script>
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

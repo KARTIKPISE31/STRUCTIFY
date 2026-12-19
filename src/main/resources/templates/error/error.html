@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | Structify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="bg-main">
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" href="/">
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card-custom p-5 text-center">
+                    <div class="stat-icon-wrapper stat-icon-rose mx-auto mb-3" style="width:64px; height:64px; font-size:1.8rem;">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                    </div>
+                    <h2 class="font-heading mb-2" th:text="${errorTitle != null ? errorTitle : 'Something Went Wrong'}">Something Went Wrong</h2>
+                    <p class="text-muted mb-4" th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred. Please try again.'}">An unexpected error occurred.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="/dashboard" class="btn btn-indigo px-4">Go to Dashboard</a>
+                        <a href="/" class="btn btn-outline-custom px-4">Return Home</a>
+                    </div>
+
+                    <div th:if="${showDetails and stackTrace != null}" class="text-start mt-4">
+                        <details>
+                            <summary class="small text-muted fw-semibold cursor-pointer">Technical Details (Dev Mode)</summary>
+                            <pre class="bg-slate-900 text-slate-100 p-3 rounded-3 mt-2 small overflow-auto" style="max-height:280px;" th:text="${stackTrace}"></pre>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/js/structify-ui.js}"></script>
+</body>
+</html>

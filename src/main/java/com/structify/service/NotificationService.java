@@ -35,6 +35,12 @@ public class NotificationService {
     }
 
     @Transactional
+    public Notification sendNotification(User user, String title, String message, String type) {
+        Notification notification = new Notification(user, title, message, type);
+        return notificationRepository.save(notification);
+    }
+
+    @Transactional
     public void markAsRead(UUID notificationId) {
         notificationRepository.findById(notificationId).ifPresent(notification -> {
             notification.setIsRead(true);

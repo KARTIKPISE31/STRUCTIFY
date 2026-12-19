@@ -3,152 +3,151 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register as Builder | Structify</title>
+    <title>Contractor Registration | Structify</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/login" class="btn btn-outline-custom btn-sm">
+                    Already registered? Sign In
+                </a>
+            </div>
         </div>
     </nav>
 
-    <!-- Sign Up Container -->
-    <div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
-        <div class="card border-0 shadow-lg p-4 bg-white rounded-4 w-100 mt-5 mb-5" style="max-width: 650px;">
-            <div class="card-body">
-                <div class="text-center mb-4">
-                    <div class="feature-icon-wrapper mx-auto text-primary mb-3">
-                        <i class="bi bi-hammer" style="font-size: 1.8rem;"></i>
-                    </div>
-                    <h3 class="fw-bold">Builder Registration</h3>
-                    <p class="text-muted small">Register your firm to receive client leads and verify license credentials</p>
-                </div>
-
-                <form th:action="@{/register/builder}" th:object="${builderDto}" method="POST" class="row g-3">
+    <!-- Main Container -->
+    <div class="container py-5">
+        <div class="row justify-content-center animate-scale">
+            <div class="col-lg-8">
+                <div class="card-custom p-4 p-md-5">
                     
-                    <!-- Section Title: Account Credentials -->
-                    <div class="col-12 border-bottom pb-2 mb-2">
-                        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-shield-lock"></i> Account Credentials</h6>
-                    </div>
-
-                    <!-- Email Address -->
-                    <div class="col-12">
-                        <label for="email" class="form-label small fw-semibold text-dark">Email Address</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
-                            <input type="email" th:field="*{email}" class="form-control bg-light border-start-0" placeholder="firm@example.com" required>
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <div class="stat-icon-wrapper stat-icon-emerald" style="width:54px; height:54px; font-size:1.5rem;">
+                            <i class="bi bi-hammer"></i>
                         </div>
-                        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Password -->
-                    <div class="col-md-6">
-                        <label for="password" class="form-label small fw-semibold text-dark">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-muted"></i></span>
-                            <input type="password" th:field="*{password}" class="form-control bg-light border-start-0" placeholder="Min. 6 chars" required>
-                        </div>
-                        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Confirm Password -->
-                    <div class="col-md-6">
-                        <label for="confirmPassword" class="form-label small fw-semibold text-dark">Confirm Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key-fill text-muted"></i></span>
-                            <input type="password" th:field="*{confirmPassword}" class="form-control bg-light border-start-0" placeholder="Confirm" required>
-                        </div>
-                        <div th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Section Title: Business Details -->
-                    <div class="col-12 border-bottom pb-2 mb-2 mt-4">
-                        <h6 class="fw-bold text-primary mb-0"><i class="bi bi-briefcase"></i> Construction Firm Details</h6>
-                    </div>
-
-                    <!-- Business Name -->
-                    <div class="col-md-6">
-                        <label for="businessName" class="form-label small fw-semibold text-dark">Company/Business Name</label>
-                        <input type="text" th:field="*{businessName}" class="form-control bg-light" placeholder="e.g. Apex Structures" required>
-                        <div th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- License Number -->
-                    <div class="col-md-6">
-                        <label for="licenseNumber" class="form-label small fw-semibold text-dark">Contractor License Number</label>
-                        <input type="text" th:field="*{licenseNumber}" class="form-control bg-light" placeholder="e.g. LIC-987654" required>
-                        <div th:if="${#fields.hasErrors('licenseNumber')}" th:errors="*{licenseNumber}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Experience Years -->
-                    <div class="col-md-6">
-                        <label for="experienceYears" class="form-label small fw-semibold text-dark">Years of Experience</label>
-                        <input type="number" th:field="*{experienceYears}" class="form-control bg-light" placeholder="e.g. 5" min="0" required>
-                        <div th:if="${#fields.hasErrors('experienceYears')}" th:errors="*{experienceYears}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Specialization -->
-                    <div class="col-md-6">
-                        <label for="specialization" class="form-label small fw-semibold text-dark">Core Specialization</label>
-                        <select th:field="*{specialization}" class="form-select bg-light" required>
-                            <option value="">Select Category</option>
-                            <option value="Residential">Residential Construction</option>
-                            <option value="Commercial">Commercial Infrastructure</option>
-                            <option value="Renovation">Renovation & Interior Design</option>
-                            <option value="Industrial">Industrial Engineering</option>
-                        </select>
-                        <div th:if="${#fields.hasErrors('specialization')}" th:errors="*{specialization}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Phone Number -->
-                    <div class="col-12">
-                        <label for="phone" class="form-label small fw-semibold text-dark">Phone Number</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-telephone text-muted"></i></span>
-                            <input type="text" th:field="*{phone}" class="form-control bg-light border-start-0" placeholder="e.g. +1 555-0199" required>
-                        </div>
-                        <div th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Address -->
-                    <div class="col-12">
-                        <label for="address" class="form-label small fw-semibold text-dark">Office Location Address</label>
-                        <textarea th:field="*{address}" class="form-control bg-light" rows="3" placeholder="Enter physical street address" required></textarea>
-                        <div th:if="${#fields.hasErrors('address')}" th:errors="*{address}" class="text-danger small mt-1"></div>
-                    </div>
-
-                    <!-- Terms & conditions -->
-                    <div class="col-12 mt-3">
-                        <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="terms" required>
-                            <label class="form-check-label small text-muted" for="terms">I verify that all licensing credentials entered are legal and valid.</label>
+                        <div>
+                            <h3 class="font-heading mb-0">Contractor & Builder Registration</h3>
+                            <p class="text-muted small mb-0">Register your firm to feature in our directory and receive consultation requests.</p>
                         </div>
                     </div>
 
-                    <!-- Submit -->
-                    <div class="col-12 mt-4">
-                        <button type="submit" class="btn btn-primary-custom w-100 py-2 fs-6">Submit Application</button>
+                    <!-- Error Alert -->
+                    <div th:if="${errorMsg}" class="alert alert-danger border-0 rounded-3 small py-2.5 mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> <span th:text="${errorMsg}">Error message</span>
                     </div>
-                </form>
 
-                <div class="text-center mt-4">
-                    <p class="text-muted small mb-0">
-                        Already have an account? <a href="/login" class="text-primary fw-semibold text-decoration-none">Sign In</a>
-                    </p>
+                    <form th:action="@{/register/builder}" method="post" enctype="multipart/form-data">
+                        <div class="row g-3">
+                            <!-- Email Input -->
+                            <div class="col-md-6">
+                                <label for="email" class="form-label-custom">Work Email Address</label>
+                                <input type="email" id="email" name="email" class="form-control-custom" placeholder="firm@example.com" required>
+                            </div>
+
+                            <!-- Company Name -->
+                            <div class="col-md-6">
+                                <label for="companyName" class="form-label-custom">Company / Firm Name</label>
+                                <input type="text" id="companyName" name="companyName" class="form-control-custom" placeholder="e.g. Apex Structures" required>
+                            </div>
+
+                            <!-- License Number -->
+                            <div class="col-md-6">
+                                <label for="licenseNumber" class="form-label-custom">Contractor License Number</label>
+                                <input type="text" id="licenseNumber" name="licenseNumber" class="form-control-custom" placeholder="e.g. LIC-987654" required>
+                            </div>
+
+                            <!-- Contact Number -->
+                            <div class="col-md-6">
+                                <label for="contactNumber" class="form-label-custom">Contact Phone Number</label>
+                                <input type="text" id="contactNumber" name="contactNumber" class="form-control-custom" placeholder="e.g. +91 9876543210" required>
+                            </div>
+
+                            <!-- Specialization -->
+                            <div class="col-md-6">
+                                <label for="specialization" class="form-label-custom">Primary Specialization</label>
+                                <input type="text" id="specialization" name="specialization" class="form-control-custom" placeholder="e.g. Residential, Steel Framed" required>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="col-md-6">
+                                <label for="location" class="form-label-custom">City / Business Location</label>
+                                <input type="text" id="location" name="location" class="form-control-custom" placeholder="e.g. Chennai" required>
+                            </div>
+
+                            <!-- Experience Years -->
+                            <div class="col-md-6">
+                                <label for="experienceYears" class="form-label-custom">Years of Experience</label>
+                                <input type="number" id="experienceYears" name="experienceYears" class="form-control-custom" placeholder="e.g. 5" min="0" required>
+                            </div>
+
+                            <!-- Budget Range Min -->
+                            <div class="col-md-3">
+                                <label for="budgetRangeMin" class="form-label-custom">Min Budget (₹)</label>
+                                <input type="number" id="budgetRangeMin" name="budgetRangeMin" class="form-control-custom" placeholder="e.g. 1000000" min="0" required>
+                            </div>
+
+                            <!-- Budget Range Max -->
+                            <div class="col-md-3">
+                                <label for="budgetRangeMax" class="form-label-custom">Max Budget (₹)</label>
+                                <input type="number" id="budgetRangeMax" name="budgetRangeMax" class="form-control-custom" placeholder="e.g. 10000000" min="0" required>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="col-md-6">
+                                <label for="password" class="form-label-custom">Password</label>
+                                <input type="password" id="password" name="password" class="form-control-custom" placeholder="Minimum 6 characters" minlength="6" required>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="col-md-6">
+                                <label for="confirmPassword" class="form-label-custom">Confirm Password</label>
+                                <input type="password" id="confirmPassword" name="confirmPassword" class="form-control-custom" placeholder="Re-enter password" required>
+                            </div>
+
+                            <!-- Bio description -->
+                            <div class="col-12">
+                                <label for="bio" class="form-label-custom">Firm Bio & Engineering Highlights</label>
+                                <textarea id="bio" name="bio" class="form-control-custom" rows="3" placeholder="Briefly describe your team's construction capabilities..."></textarea>
+                            </div>
+
+                            <!-- License Document Upload -->
+                            <div class="col-12">
+                                <label for="licenseDocument" class="form-label-custom">Contractor License Document (Optional — PDF/Image, max 5 MB)</label>
+                                <input type="file" id="licenseDocument" name="licenseDocument" class="form-control-custom" accept=".pdf,.png,.jpg,.jpeg,.webp">
+                                <div class="form-text text-muted small">Upload a scanned copy of your municipal license for faster admin verification.</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-2 d-flex gap-3">
+                            <button type="submit" class="btn btn-emerald flex-grow-1 py-2.5 font-heading">
+                                Submit Contractor Application <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top border-slate-200">
+                        <span class="text-muted small">Already have an account? </span>
+                        <a href="/login" class="text-indigo fw-semibold small text-decoration-none">Sign In</a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

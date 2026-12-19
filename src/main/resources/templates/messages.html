@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Messages | Structify</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .dm-window {
+            height: calc(100vh - 290px);
+            min-height: 420px;
+            overflow-y: auto;
+            padding: 1.25rem;
+            background-color: var(--slate-50);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .dm-bubble {
+            max-width: 72%;
+            padding: 0.75rem 1.1rem;
+            border-radius: 16px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            white-space: pre-line;
+            box-shadow: var(--shadow-sm);
+        }
+        .dm-mine {
+            background-color: var(--indigo-600);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+        .dm-theirs {
+            background-color: white;
+            color: var(--slate-800);
+            margin-right: auto;
+            border: 1px solid var(--slate-200);
+            border-bottom-left-radius: 4px;
+        }
+        .dm-meta {
+            font-size: 0.7rem;
+            opacity: 0.75;
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body class="bg-main">
+
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-custom" th:href="${dashboardUrl}">
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <a th:href="${dashboardUrl}" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Dashboard
+                </a>
+                <a href="/profile" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-person-circle me-1"></i> Account
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row mb-3 animate-fade-in">
+            <div class="col-12">
+                <h3 class="font-heading mb-1"><i class="bi bi-chat-dots-fill text-indigo me-2"></i> Direct Messages</h3>
+                <p class="text-muted small mb-0">Communicate directly with vetted builders and homeowners about project scope, quotes, and timelines.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 animate-scale">
+            <!-- Sidebar -->
+            <div class="col-lg-4 col-md-5">
+                <div class="card-custom p-3 h-100">
+                    <h6 class="font-heading text-muted small text-uppercase px-2 mb-3">Conversations</h6>
+
+                    <div th:if="${#lists.isEmpty(conversations)}" class="text-center py-4 text-muted small">
+                        <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+                        No direct conversations yet.
+                    </div>
+
+                    <div class="list-group list-group-flush gap-1 mb-3">
+                        <a th:each="c : ${conversations}"
+                           th:href="@{/messages/{partnerId}(partnerId=${c.partner.id})}"
+                           th:class="${activePartner != null and activePartner.id == c.partner.id} ? 'list-group-item list-group-item-action border-0 rounded-3 p-3 bg-slate-100' : 'list-group-item list-group-item-action border-0 rounded-3 p-3'">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold text-slate-900 text-truncate" th:text="${c.partner.displayName}">Partner</span>
+                                <span th:if="${c.unreadCount > 0}" class="badge rounded-pill bg-danger" th:text="${c.unreadCount}">1</span>
+                            </div>
+                            <div class="text-muted small text-truncate" th:text="${c.lastMessage}">Last message...</div>
+                        </a>
+                    </div>
+
+                    <!-- Quick start chat with approved builder -->
+                    <div class="border-top border-slate-200 pt-3 px-1">
+                        <h6 class="font-heading text-muted small text-uppercase mb-2">Start New Chat</h6>
+                        <select class="form-select-custom form-select-sm" onchange="if(this.value) window.location.href='/messages/' + this.value;">
+                            <option value="">Select an approved builder...</option>
+                            <option th:each="b : ${approvedBuilders}"
+                                    th:if="${b.user.id != currentUser.id}"
+                                    th:value="${b.user.id}"
+                                    th:text="${b.companyName + ' — ' + b.location}">Builder</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thread panel -->
+            <div class="col-lg-8 col-md-7">
+                <div class="card-custom p-4 h-100 d-flex flex-column">
+                    <div th:if="${activePartner == null}" class="my-auto text-center py-5">
+                        <div class="stat-icon-wrapper stat-icon-indigo mx-auto mb-3" style="width:64px; height:64px; font-size:1.8rem;">
+                            <i class="bi bi-chat-square-text"></i>
+                        </div>
+                        <h5 class="font-heading">Select a conversation</h5>
+                        <p class="text-muted small mx-auto" style="max-width:420px;">Choose a conversation from the left or start a new chat with any approved builder.</p>
+                    </div>
+
+                    <div th:if="${activePartner != null}" class="d-flex flex-column h-100">
+                        <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-slate-200">
+                            <div>
+                                <h5 class="font-heading mb-0" th:text="${activePartnerLabel}">Builder Name</h5>
+                                <div class="text-muted small" th:text="${activePartner.email}">builder@example.com</div>
+                            </div>
+                        </div>
+
+                        <div th:if="${errorMsg}" class="alert alert-danger border-0 rounded-3 small py-2 mb-3" th:text="${errorMsg}">Error</div>
+
+                        <div class="dm-window mb-3" id="dmWindow">
+                            <div th:if="${#lists.isEmpty(messages)}" class="my-auto text-center text-muted small">
+                                No messages yet. Say hello to start the conversation!
+                            </div>
+                            <div th:each="m : ${messages}"
+                                 th:class="${m.sender.id == currentUser.id} ? 'dm-bubble dm-mine' : 'dm-bubble dm-theirs'">
+                                <div th:text="${m.content}">Hello!</div>
+                                <div class="dm-meta" th:text="${m.createdAt != null ? #temporals.format(m.createdAt, 'MMM dd, HH:mm') : 'Just now'}">Now</div>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/messages/{partnerId}/send(partnerId=${activePartner.id})}" method="post" class="mt-auto">
+                            <div class="input-group rounded-3 overflow-hidden border border-slate-300 shadow-sm">
+                                <input type="text" name="content" class="form-control border-0 py-3 px-4" placeholder="Write your message..." required autocomplete="off">
+                                <button class="btn btn-indigo px-4" type="submit">
+                                    <i class="bi bi-send-fill"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const win = document.getElementById('dmWindow');
+            if (win) win.scrollTop = win.scrollHeight;
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
+</body>
+</html>

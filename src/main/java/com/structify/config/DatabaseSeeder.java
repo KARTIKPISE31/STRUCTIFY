@@ -40,7 +40,7 @@ public class DatabaseSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Drop legacy Hibernate-created columns to avoid NOT NULL violations on builders table
+        // Drop legacy Hibernate-created columns & old ai_estimations unique constraint on user_id (now supports history)
         try {
             jdbcTemplate.execute("ALTER TABLE builders DROP COLUMN IF EXISTS address");
             jdbcTemplate.execute("ALTER TABLE builders DROP COLUMN IF EXISTS business_name");
@@ -50,20 +50,15 @@ public class DatabaseSeeder implements CommandLineRunner {
             System.err.println(">>> SEEDER WARNING: Column clean-up failed: " + e.getMessage());
         }
 
+        // Remove single-estimation-per-user unique constraint so estimation history works on existing DBs
+        dropUniqueConstraintOnAiEstimationsUserId();
+
         // 1. Seed Roles if missing
         ensureRoleExists("ROLE_USER");
         ensureRoleExists("ROLE_BUILDER");
         ensureRoleExists("ROLE_ADMIN");
 
-        // 2. Purge users to start 100% clean for our 10 real-life approved builders and client
-        try {
-            jdbcTemplate.execute("TRUNCATE TABLE users CASCADE");
-            System.out.println(">>> SEEDER: Successfully truncated users and all dependent tables in Supabase PostgreSQL!");
-        } catch (Exception e) {
-            System.err.println(">>> SEEDER WARNING: Database CASCADE truncate failed: " + e.getMessage());
-        }
-
-        // 3. Seed System Admin Account
+        // 2. Seed System Admin Account
         seedUser("pskartik31@gmail.com", "Kartik@2006", "ROLE_ADMIN");
         System.out.println(">>> SEEDER: System Admin configured successfully: pskartik31@gmail.com");
 
@@ -84,12 +79,6 @@ public class DatabaseSeeder implements CommandLineRunner {
             user = new User(email.toLowerCase().trim(), passwordEncoder.encode(rawPassword), role, "ACTIVE");
             user = userRepository.save(user);
             System.out.println(">>> SEEDER: Seeded account: " + email);
-        } else {
-            user.setPasswordHash(passwordEncoder.encode(rawPassword));
-            user.setRole(role);
-            user.setStatus("ACTIVE");
-            user = userRepository.save(user);
-            System.out.println(">>> SEEDER: Updated credentials for account: " + email);
         }
         return user;
     }
@@ -316,9 +305,19 @@ public class DatabaseSeeder implements CommandLineRunner {
         Role role = roleRepository.findByName("ROLE_BUILDER")
                 .orElseThrow(() -> new IllegalStateException("ROLE_BUILDER not found."));
 
-        User user = new User(email.toLowerCase().trim(), passwordEncoder.encode(rawPassword), role, "ACTIVE");
+        User user = userRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (user == null) {
+            user = new User(email.toLowerCase().trim(), passwordEncoder.encode(rawPassword), role, "ACTIVE");
+            user = userRepository.save(user);
+        }
 
-        Builder builder = new Builder(
+        Builder builder = builderRepository.findByUser(user).orElse(null);
+        if (builder != null) {
+            System.out.println(">>> SEEDER: Builder profile already present for: " + companyName + " (" + email + ")");
+            return builder;
+        }
+
+        builder = new Builder(
                 user,
                 companyName,
                 licenseNo,
@@ -374,5 +373,101 @@ public class DatabaseSeeder implements CommandLineRunner {
             roleRepository.save(role);
             System.out.println(">>> SEEDER: Seeded missing role " + roleName);
         }
+    }
+
+    private void dropUniqueConstraintOnAiEstimationsUserId() {
+        try {
+            // In H2 2.2.x, a FOREIGN KEY on ai_estimations(user_id) may reuse the old UNIQUE INDEX
+            // from the legacy @OneToOne mapping, blocking DROP INDEX until the FK is temporarily dropped.
+            java.util.List<String> uniqueIdxList = jdbcTemplate.queryForList(
+                    "SELECT INDEX_NAME FROM INFORMATION_SCHEMA.INDEXES " +
+                    "WHERE LOWER(TABLE_NAME) = 'ai_estimations' " +
+                    "AND UPPER(INDEX_TYPE_NAME) = 'UNIQUE INDEX'",
+                    String.class
+            );
+            if (!uniqueIdxList.isEmpty()) {
+                // Find and temporarily drop any FK constraints referencing those unique indexes
+                java.util.List<String> fks = jdbcTemplate.queryForList(
+                        "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS " +
+                        "WHERE LOWER(TABLE_NAME) = 'ai_estimations' " +
+                        "AND UPPER(CONSTRAINT_TYPE) = 'FOREIGN KEY'",
+                        String.class
+                );
+                for (String fk : fks) {
+                    if (fk != null && !fk.isBlank()) {
+                        try { jdbcTemplate.execute("ALTER TABLE ai_estimations DROP CONSTRAINT IF EXISTS \"" + fk + "\""); } catch (Exception ignored) {}
+                        try { jdbcTemplate.execute("ALTER TABLE ai_estimations DROP CONSTRAINT IF EXISTS " + fk); } catch (Exception ignored) {}
+                    }
+                }
+                // Drop any UNIQUE constraint entries too
+                java.util.List<String> ucs = jdbcTemplate.queryForList(
+                        "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS " +
+                        "WHERE LOWER(TABLE_NAME) = 'ai_estimations' " +
+                        "AND UPPER(CONSTRAINT_TYPE) = 'UNIQUE'",
+                        String.class
+                );
+                for (String uc : ucs) {
+                    if (uc != null && !uc.isBlank()) {
+                        try { jdbcTemplate.execute("ALTER TABLE ai_estimations DROP CONSTRAINT IF EXISTS \"" + uc + "\""); } catch (Exception ignored) {}
+                        try { jdbcTemplate.execute("ALTER TABLE ai_estimations DROP CONSTRAINT IF EXISTS " + uc); } catch (Exception ignored) {}
+                    }
+                }
+                // Now drop the UNIQUE INDEX itself
+                for (String idx : uniqueIdxList) {
+                    if (idx != null && !idx.isBlank()) {
+                        boolean dropped = false;
+                        try {
+                            jdbcTemplate.execute("DROP INDEX IF EXISTS \"" + idx + "\"");
+                            dropped = true;
+                        } catch (Exception e) {
+                            try {
+                                jdbcTemplate.execute("DROP INDEX IF EXISTS " + idx);
+                                dropped = true;
+                            } catch (Exception e2) {
+                                System.err.println(">>> SEEDER WARNING: Failed to drop unique index " + idx + ": " + e2.getMessage());
+                            }
+                        }
+                        if (dropped) {
+                            System.out.println(">>> SEEDER: Dropped legacy unique index on ai_estimations: " + idx);
+                        }
+                    }
+                }
+                // Re-add a clean non-unique index + FK constraint
+                try {
+                    jdbcTemplate.execute("CREATE INDEX IF NOT EXISTS idx_ai_estimations_user_id ON ai_estimations(user_id)");
+                    jdbcTemplate.execute("ALTER TABLE ai_estimations ADD CONSTRAINT fk_ai_estimations_user FOREIGN KEY (user_id) REFERENCES users(id)");
+                    System.out.println(">>> SEEDER: Recreated non-unique FK index on ai_estimations(user_id).");
+                } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {
+            // PostgreSQL path handled below
+        }
+
+        // PostgreSQL compatibility: drop any unique constraint/index on ai_estimations(user_id)
+        try {
+            java.util.List<String> pgConstraints = jdbcTemplate.queryForList(
+                    "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS " +
+                    "WHERE LOWER(TABLE_NAME) = 'ai_estimations' AND UPPER(CONSTRAINT_TYPE) = 'UNIQUE'",
+                    String.class
+            );
+            for (String c : pgConstraints) {
+                if (c != null && !c.isBlank()) {
+                    try { jdbcTemplate.execute("ALTER TABLE ai_estimations DROP CONSTRAINT IF EXISTS \"" + c + "\""); } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
+        try {
+            java.util.List<String> pgIndexes = jdbcTemplate.queryForList(
+                    "SELECT indexname FROM pg_indexes " +
+                    "WHERE LOWER(tablename) = 'ai_estimations' " +
+                    "AND indexdef ILIKE '%UNIQUE%' AND indexdef ILIKE '%user_id%'",
+                    String.class
+            );
+            for (String idx : pgIndexes) {
+                if (idx != null && !idx.isBlank()) {
+                    try { jdbcTemplate.execute("DROP INDEX IF EXISTS \"" + idx + "\""); } catch (Exception ignored) {}
+                }
+            }
+        } catch (Exception ignored) {}
     }
 }

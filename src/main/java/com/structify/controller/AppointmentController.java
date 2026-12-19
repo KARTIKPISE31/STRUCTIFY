@@ -108,8 +108,28 @@ public class AppointmentController {
             return "redirect:/user/appointments";
         }
 
-        appointmentService.updateAppointmentStatus(id, "ACCEPTED");
-        return "redirect:/user/appointments";
+        try {
+            appointmentService.updateAppointmentStatus(id, "ACCEPTED");
+        } catch (Exception e) {
+            return "redirect:/user/appointments?error=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : "Unable to update", java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return "redirect:/user/appointments?success=reschedule_accepted";
+    }
+
+    @PostMapping("/user/appointments/{id}/cancel")
+    public String cancelAppointment(@PathVariable("id") UUID id, Principal principal) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        User user = userRepository.findByEmail(principal.getName())
+                .orElseThrow(() -> new IllegalStateException("User not found"));
+
+        try {
+            appointmentService.cancelAppointmentByClient(id, user);
+        } catch (Exception e) {
+            return "redirect:/user/appointments?error=" + java.net.URLEncoder.encode(e.getMessage() != null ? e.getMessage() : "Unable to cancel", java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return "redirect:/user/appointments?success=cancelled";
     }
 
     // ==========================================
@@ -158,7 +178,11 @@ public class AppointmentController {
             return "redirect:/builder/appointments";
         }
 
-        appointmentService.updateAppointmentStatus(id, status);
+        try {
+            appointmentService.updateAppointmentStatus(id, status);
+        } catch (Exception e) {
+            return "redirect:/builder/appointments?error=true";
+        }
         return "redirect:/builder/appointments";
     }
 

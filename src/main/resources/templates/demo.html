@@ -3,224 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Platform Demo & Feature Showcase | Structify</title>
+    <title>Interactive Platform Demo | Structify</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style>
-        .demo-tab-card {
-            border-radius: 1rem;
-            transition: all 0.3s ease;
-        }
-        .demo-badge-client {
-            background-color: #e0f2fe;
-            color: #0369a1;
-        }
-        .demo-badge-builder {
-            background-color: #fef3c7;
-            color: #b45309;
-        }
-        .demo-badge-admin {
-            background-color: #f3e8ff;
-            color: #7e22ce;
-        }
-        .preview-screen {
-            background-color: #0f172a;
-            border-radius: 12px;
-            color: #f8fafc;
-            padding: 1.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
-        }
-    </style>
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
-            <div class="d-flex gap-2">
-                <a href="/login" class="btn btn-outline-primary btn-sm rounded-pill px-3">Sign In</a>
-                <a href="/register" class="btn btn-primary-custom btn-sm px-3">Get Started</a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/login" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </a>
+                <a href="/register" class="btn btn-indigo btn-sm">
+                    Get Started <i class="bi bi-arrow-right ms-1"></i>
+                </a>
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <div class="container py-5 mt-5">
-        <div class="text-center mb-5">
-            <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 rounded-pill mb-2">
-                <i class="bi bi-display me-1"></i> Interactive Role Showcase
-            </span>
-            <h1 class="fw-bold display-5">Explore How Structify Works</h1>
-            <p class="text-muted lead mx-auto" style="max-width: 650px;">
-                Preview the 3 specialized user role interfaces engineered for Clients, Verified Builders, and Platform Administrators.
-            </p>
-        </div>
+    <!-- Content -->
+    <div class="container py-5">
+        <div class="row justify-content-center animate-scale">
+            <div class="col-lg-8 text-center">
+                <span class="badge badge-indigo mb-3 py-2 px-3">
+                    <i class="bi bi-play-circle-fill me-1"></i> Structify Demo Portal
+                </span>
+                <h1 class="font-heading mb-3 display-5 hero-headline">Explore Structify Platform Features</h1>
+                <p class="hero-subtext mb-5" style="font-size: 1.05rem;">
+                    Experience how homeowners and contractors use AI cost estimations, vetted contractor directory filtering, portfolio showcases, and real-time consultation scheduling.
+                </p>
 
-        <!-- Role Nav Tabs -->
-        <ul class="nav nav-pills justify-content-center mb-4 gap-2" id="demoTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active px-4 py-2 rounded-pill fw-semibold" id="client-tab" data-bs-toggle="pill" data-bs-target="#client-demo" type="button" role="tab">
-                    <i class="bi bi-person-heart me-1"></i> Client Experience
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link px-4 py-2 rounded-pill fw-semibold" id="builder-tab" data-bs-toggle="pill" data-bs-target="#builder-demo" type="button" role="tab">
-                    <i class="bi bi-hammer me-1"></i> Builder Experience
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link px-4 py-2 rounded-pill fw-semibold" id="admin-tab" data-bs-toggle="pill" data-bs-target="#admin-demo" type="button" role="tab">
-                    <i class="bi bi-shield-check me-1"></i> System Admin Experience
-                </button>
-            </li>
-        </ul>
-
-        <!-- Tab Contents -->
-        <div class="tab-content" id="demoTabsContent">
-
-            <!-- 1. CLIENT DEMO -->
-            <div class="tab-pane fade show active" id="client-demo" role="tabpanel">
-                <div class="card border-0 shadow-sm demo-tab-card p-4 bg-white">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-6">
-                            <span class="badge demo-badge-client fw-bold mb-2">Role: Client / Homeowner</span>
-                            <h2 class="fw-bold">Smart Estimation & Verified Builder Search</h2>
-                            <p class="text-muted">
-                                Homeowners can calculate instant construction cost estimates in INR (₹) using AI technology, discover licensed local contractors, view portfolios, and book consultations.
-                            </p>
-                            <ul class="list-unstyled text-secondary mb-4">
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> <strong>AI Cost Estimator:</strong> Input plot size, floors, and location for detailed structural cost breakdowns.</li>
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> <strong>Contractor Directory:</strong> Filter verified builders by city, ratings, budget range, and license.</li>
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i> <strong>Appointment Booking:</strong> Schedule direct site visits and consultations online.</li>
-                            </ul>
-                            <a href="/register/user" class="btn btn-primary-custom px-4">Register as Client</a>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="preview-screen">
-                                <div class="d-flex justify-content-between align-items-center pb-3 border-bottom border-secondary mb-3">
-                                    <span class="fw-bold text-info"><i class="bi bi-cpu me-1"></i> AI Cost Estimator (INR)</span>
-                                    <span class="badge bg-success">Active Engine</span>
-                                </div>
-                                <div class="bg-dark p-3 rounded mb-3 text-start">
-                                    <small class="text-muted d-block mb-1">Inputs: 2,400 sq.ft | 2 Floors | Residential | Chennai</small>
-                                    <h4 class="text-warning mb-1">₹42,50,000 - ₹48,00,000</h4>
-                                    <small class="text-light">Includes Foundation, Structural Framing, Plastering, & Basic Finishing</small>
-                                </div>
-                                <div class="d-flex justify-content-between align-items-center bg-secondary bg-opacity-25 p-3 rounded">
-                                    <span>Verified Builder Match: <strong>Subash Builders (4.9 ★)</strong></span>
-                                    <button class="btn btn-sm btn-info">Book Visit</button>
-                                </div>
+                <div class="row g-4 text-start">
+                    <div class="col-md-6">
+                        <div class="card-custom p-4 h-100 card-hover-lift">
+                            <div class="stat-icon-wrapper stat-icon-indigo mb-3" style="width:48px; height:48px; font-size:1.3rem;">
+                                <i class="bi bi-person-circle"></i>
                             </div>
+                            <h5 class="font-heading">Client & Homeowner Access</h5>
+                            <p class="text-muted small mb-4">Calculate regional construction budgets in INR, view vetted contractor portfolios, and schedule consultations.</p>
+                            <a href="/login" class="btn btn-indigo btn-sm w-100 text-center text-decoration-none">
+                                Log In as Client
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card-custom p-4 h-100 card-hover-lift">
+                            <div class="stat-icon-wrapper stat-icon-emerald mb-3" style="width:48px; height:48px; font-size:1.3rem;">
+                                <i class="bi bi-hammer"></i>
+                            </div>
+                            <h5 class="font-heading">Contractor & Builder Access</h5>
+                            <p class="text-muted small mb-4">Manage firm profile, publish completed structural works, and respond to incoming client appointments.</p>
+                            <a href="/login" class="btn btn-indigo btn-sm w-100 text-center text-decoration-none">
+                                Log In as Contractor
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <!-- 2. BUILDER DEMO -->
-            <div class="tab-pane fade" id="builder-demo" role="tabpanel">
-                <div class="card border-0 shadow-sm demo-tab-card p-4 bg-white">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-6">
-                            <span class="badge demo-badge-builder fw-bold mb-2">Role: Contractor / Builder</span>
-                            <h2 class="fw-bold">Showcase Projects & Manage Appointments</h2>
-                            <p class="text-muted">
-                                Licensed builders can register their company profile, upload portfolio projects, manage appointment requests from homeowners, and build client trust.
-                            </p>
-                            <ul class="list-unstyled text-secondary mb-4">
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i> <strong>Portfolio Showcase:</strong> Upload completed projects with images, budget details, and project types.</li>
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i> <strong>Leads & Appointments:</strong> Accept or reschedule consultation requests from interested clients.</li>
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-warning me-2"></i> <strong>Verification Status:</strong> Receive admin verification badge to gain verified contractor badge.</li>
-                            </ul>
-                            <a href="/register/builder" class="btn btn-outline-warning text-dark border-warning fw-semibold px-4">Register as Builder</a>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="preview-screen">
-                                <div class="d-flex justify-content-between align-items-center pb-3 border-bottom border-secondary mb-3">
-                                    <span class="fw-bold text-warning"><i class="bi bi-hammer me-1"></i> Builder Portal Dashboard</span>
-                                    <span class="badge bg-primary">Verified License</span>
-                                </div>
-                                <div class="p-3 bg-secondary bg-opacity-25 rounded mb-3">
-                                    <div class="d-flex justify-content-between">
-                                        <strong>Incoming Site Visit Request</strong>
-                                        <small class="text-info">Today, 2:30 PM</small>
-                                    </div>
-                                    <p class="small text-muted mb-2">Client: Residential Villa Project (3000 sq.ft)</p>
-                                    <div class="d-flex gap-2">
-                                        <button class="btn btn-sm btn-success">Confirm</button>
-                                        <button class="btn btn-sm btn-outline-light">Reschedule</button>
-                                    </div>
-                                </div>
-                                <div class="d-flex justify-content-between text-muted small">
-                                    <span>Active Projects Listed: <strong>4</strong></span>
-                                    <span>Total Client Enquiries: <strong>18</strong></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. ADMIN DEMO -->
-            <div class="tab-pane fade" id="admin-demo" role="tabpanel">
-                <div class="card border-0 shadow-sm demo-tab-card p-4 bg-white">
-                    <div class="row align-items-center g-4">
-                        <div class="col-lg-6">
-                            <span class="badge demo-badge-admin fw-bold mb-2">Role: System Administrator</span>
-                            <h2 class="fw-bold">Platform Governance & Contractor Verification</h2>
-                            <p class="text-muted">
-                                System administrators review builder license registrations, approve/reject pending applications, manage user accounts, and ensure platform security.
-                            </p>
-                            <ul class="list-unstyled text-secondary mb-4">
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>Verification Queue:</strong> Inspect contractor license documents before approving builders.</li>
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>User & Builder Control:</strong> Deactivate abusive users or unverified profiles.</li>
-                                <li class="mb-2"><i class="bi bi-check-circle-fill text-primary me-2"></i> <strong>Platform Metrics:</strong> Monitor total registered clients, active builders, and cost calculations.</li>
-                            </ul>
-                            <a href="/login" class="btn btn-secondary px-4">Admin Sign In</a>
-                        </div>
-                        <div class="col-lg-6">
-                            <div class="preview-screen">
-                                <div class="d-flex justify-content-between align-items-center pb-3 border-bottom border-secondary mb-3">
-                                    <span class="fw-bold text-purple" style="color: #c084fc;"><i class="bi bi-shield-lock me-1"></i> Admin Command Center</span>
-                                    <span class="badge bg-danger">Protected Access</span>
-                                </div>
-                                <div class="p-3 bg-secondary bg-opacity-25 rounded mb-3">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <div>
-                                            <strong class="d-block">Pending Contractor License: LIC-TN-9988</strong>
-                                            <small class="text-muted">Subash Builders • Chennai</small>
-                                        </div>
-                                        <div class="d-flex gap-1">
-                                            <button class="btn btn-sm btn-success">Approve</button>
-                                            <button class="btn btn-sm btn-outline-danger">Reject</button>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row text-center g-2 text-light">
-                                    <div class="col-4"><div class="p-2 bg-dark rounded"><strong>Total Users</strong><br><small class="text-info">Real Time</small></div></div>
-                                    <div class="col-4"><div class="p-2 bg-dark rounded"><strong>Builders</strong><br><small class="text-warning">Verified</small></div></div>
-                                    <div class="col-4"><div class="p-2 bg-dark rounded"><strong>DB Cloud</strong><br><small class="text-success">Supabase</small></div></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="text-center mt-5">
-            <a href="/login" class="btn btn-primary-custom btn-lg px-5 shadow-sm">Proceed to Sign In</a>
         </div>
     </div>
 
-    <!-- Bootstrap 5 JS -->
+    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

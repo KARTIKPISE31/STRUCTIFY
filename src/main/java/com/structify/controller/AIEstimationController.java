@@ -4,155 +4,222 @@ import com.structify.model.AIEstimation;
 import com.structify.model.Builder;
 import com.structify.model.User;
 import com.structify.repository.AIEstimationRepository;
-import com.structify.repository.BuilderRepository;
-import com.structify.repository.UserRepository;
+import com.structify.service.BuilderService;
 import com.structify.service.GeminiService;
+import com.structify.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.security.Principal;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/user/estimator")
 public class AIEstimationController {
 
     @Autowired
-    private UserRepository userRepository;
+    private GeminiService geminiService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private BuilderService builderService;
 
     @Autowired
     private AIEstimationRepository aiEstimationRepository;
 
-    @Autowired
-    private BuilderRepository builderRepository;
-
-    @Autowired
-    private GeminiService geminiService;
-
     @GetMapping
-    public String showForm(@AuthenticationPrincipal UserDetails userDetails, Model model) {
-        if (userDetails == null) {
-            return "redirect:/login";
+    public String showEstimatorForm(
+            @RequestParam(value = "fromId", required = false) UUID fromId,
+            @RequestParam(value = "fresh", required = false) Boolean fresh,
+            Principal principal,
+            Model model) {
+        AIEstimation est = null;
+        int historyCount = 0;
+        if (principal != null) {
+            User user = userService.findByEmail(principal.getName());
+            if (user != null) {
+                historyCount = aiEstimationRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).size();
+                if (!Boolean.TRUE.equals(fresh)) {
+                    if (fromId != null) {
+                        est = aiEstimationRepository.findByIdAndUserId(fromId, user.getId()).orElse(null);
+                    }
+                    if (est == null) {
+                        est = aiEstimationRepository.findFirstByUserIdOrderByCreatedAtDesc(user.getId()).orElse(null);
+                    }
+                }
+            }
         }
-        User user = userRepository.findByEmail(userDetails.getUsername()).orElse(null);
-        if (user == null) {
-            return "redirect:/login";
+        if (est == null) {
+            est = new AIEstimation();
         }
-
-        // Check if there is an existing estimation to display as initial values
-        Optional<AIEstimation> existing = aiEstimationRepository.findByUserId(user.getId());
-        if (existing.isPresent()) {
-            model.addAttribute("estimation", existing.get());
-        } else {
-            model.addAttribute("estimation", new AIEstimation());
-        }
-
+        model.addAttribute("estimation", est);
+        model.addAttribute("historyCount", historyCount);
         return "user/estimator-form";
     }
 
-    @PostMapping
-    public String processEstimation(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @RequestParam("location") String location,
-            @RequestParam("plotSize") BigDecimal plotSize,
-            @RequestParam("floors") Integer floors,
-            @RequestParam("constructionType") String constructionType,
-            @RequestParam("materialQuality") String materialQuality,
-            @RequestParam(value = "landStatus", defaultValue = "Already Own Land") String landStatus,
-            Model model) {
-
-        if (userDetails == null) {
+    @GetMapping("/history")
+    public String showHistory(Principal principal, Model model) {
+        if (principal == null) {
             return "redirect:/login";
         }
-        User user = userRepository.findByEmail(userDetails.getUsername()).orElse(null);
+        User user = userService.findByEmail(principal.getName());
+        List<AIEstimation> history = user != null
+                ? aiEstimationRepository.findByUserIdOrderByCreatedAtDesc(user.getId())
+                : Collections.emptyList();
+        model.addAttribute("history", history);
+        return "user/estimator-history";
+    }
+
+    @GetMapping("/{id}")
+    public String viewSavedEstimate(@PathVariable("id") UUID id, Principal principal, Model model) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        User user = userService.findByEmail(principal.getName());
         if (user == null) {
             return "redirect:/login";
         }
+        AIEstimation est = aiEstimationRepository.findByIdAndUserId(id, user.getId()).orElse(null);
+        if (est == null) {
+            return "redirect:/user/estimator/history";
+        }
+        model.addAttribute("estimation", est);
+        model.addAttribute("taskBreakdown", geminiService.resolveTaskBreakdown(est));
+        model.addAttribute("recommendedBuilders", findRecommendedBuilders(est));
+        return "user/estimator-result";
+    }
 
-        // Form Validation
-        if (location == null || location.trim().isEmpty() ||
-                plotSize == null || plotSize.compareTo(BigDecimal.ZERO) <= 0 ||
-                floors == null || floors < 1 ||
-                constructionType == null || constructionType.trim().isEmpty() ||
-                materialQuality == null || materialQuality.trim().isEmpty()) {
-            model.addAttribute("errorMsg", "Please provide valid inputs. Plot size must be positive and floors must be 1 or more.");
-            model.addAttribute("estimation", new AIEstimation());
+    @PostMapping("/{id}/delete")
+    public String deleteEstimate(@PathVariable("id") UUID id, Principal principal, RedirectAttributes redirectAttributes) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
+        User user = userService.findByEmail(principal.getName());
+        if (user != null) {
+            aiEstimationRepository.findByIdAndUserId(id, user.getId()).ifPresent(est -> {
+                aiEstimationRepository.delete(est);
+                redirectAttributes.addFlashAttribute("successMsg", "Estimation removed from history.");
+            });
+        }
+        return "redirect:/user/estimator/history";
+    }
+
+    @PostMapping({"", "/calculate"})
+    public String calculateEstimate(
+            @RequestParam(value = "location", required = false) String location,
+            @RequestParam(value = "plotSize", required = false) BigDecimal plotSize,
+            @RequestParam(value = "floors", required = false) Integer floors,
+            @RequestParam(value = "constructionType", defaultValue = "Residential") String constructionType,
+            @RequestParam(value = "materialQuality", defaultValue = "Standard") String materialQuality,
+            @RequestParam(value = "landStatus", defaultValue = "Already Own Land") String landStatus,
+            Principal principal,
+            Model model) {
+
+        User currentUser = null;
+        int historyCount = 0;
+        if (principal != null) {
+            currentUser = userService.findByEmail(principal.getName());
+            if (currentUser != null) {
+                historyCount = aiEstimationRepository.findByUserIdOrderByCreatedAtDesc(currentUser.getId()).size();
+            }
+        }
+
+        // Input validation with friendly feedback on the form
+        if (location == null || location.trim().isEmpty()
+                || plotSize == null || plotSize.compareTo(BigDecimal.ZERO) <= 0
+                || floors == null || floors < 1 || floors > 100) {
+            AIEstimation draft = new AIEstimation();
+            draft.setLocation(location);
+            draft.setPlotSize(plotSize);
+            draft.setFloors(floors);
+            draft.setConstructionType(constructionType);
+            draft.setMaterialQuality(materialQuality);
+            draft.setLandStatus(landStatus);
+            model.addAttribute("estimation", draft);
+            model.addAttribute("historyCount", historyCount);
+            model.addAttribute("errorMsg", "Please enter a valid city, a positive plot size (sq ft), and floors between 1 and 100.");
             return "user/estimator-form";
         }
 
-        // Generate estimation with land status parameter
-        AIEstimation result = geminiService.generateEstimation(user, location.trim(), plotSize, floors, constructionType.trim(), materialQuality.trim(), landStatus.trim());
+        AIEstimation estimation = geminiService.generateEstimation(
+                currentUser, location.trim(), plotSize, floors, constructionType, materialQuality, landStatus);
 
-        // Upsert database logic to satisfy unique user_id constraint
-        Optional<AIEstimation> existingOpt = aiEstimationRepository.findByUserId(user.getId());
-        if (existingOpt.isPresent()) {
-            AIEstimation existing = existingOpt.get();
-            existing.setLocation(result.getLocation());
-            existing.setPlotSize(result.getPlotSize());
-            existing.setFloors(result.getFloors());
-            existing.setConstructionType(result.getConstructionType());
-            existing.setMaterialQuality(result.getMaterialQuality());
-            existing.setEstimatedCost(result.getEstimatedCost());
-            existing.setMaterialBreakdown(result.getMaterialBreakdown());
-            existing.setLabourBreakdown(result.getLabourBreakdown());
-            existing.setTimelineWeeks(result.getTimelineWeeks());
-            aiEstimationRepository.save(existing);
-        } else {
-            aiEstimationRepository.save(result);
+        if (currentUser != null && estimation != null) {
+            estimation.setUser(currentUser);
+            estimation = aiEstimationRepository.save(estimation);
         }
 
-        return "redirect:/user/estimator/result";
-    }
-
-    @GetMapping("/result")
-    public String showResult(@AuthenticationPrincipal UserDetails userDetails, Model model) {
-        if (userDetails == null) {
-            return "redirect:/login";
-        }
-        User user = userRepository.findByEmail(userDetails.getUsername()).orElse(null);
-        if (user == null) {
-            return "redirect:/login";
-        }
-
-        Optional<AIEstimation> estimationOpt = aiEstimationRepository.findByUserId(user.getId());
-        if (estimationOpt.isEmpty()) {
-            return "redirect:/user/estimator";
-        }
-
-        AIEstimation estimation = estimationOpt.get();
         model.addAttribute("estimation", estimation);
-
-        // Fetch recommended builders in the matching location
-        List<Builder> recommended = builderRepository.searchVettedBuilders(
-                null,                  // No specific keyword
-                estimation.getLocation(), // Location matching the estimate
-                null,                  // No specific specialization
-                null,                  // Budget min
-                null,                  // Budget max
-                null,                  // Experience
-                null                   // Rating
-        );
-
-        // Fallback: if no builders match that specific city location, show any approved builder
-        if (recommended.isEmpty()) {
-            recommended = builderRepository.searchVettedBuilders(null, null, null, null, null, null, null);
-        }
-
-        // Limit recommendations to top 3 builders to keep layout clean
-        if (recommended.size() > 3) {
-            recommended = recommended.subList(0, 3);
-        }
-
-        model.addAttribute("recommendedBuilders", recommended);
+        model.addAttribute("taskBreakdown", geminiService.resolveTaskBreakdown(estimation));
+        model.addAttribute("recommendedBuilders", findRecommendedBuilders(estimation));
 
         return "user/estimator-result";
+    }
+
+    @ExceptionHandler(org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class)
+    public String handleInvalidInput(Principal principal, Model model) {
+        int historyCount = 0;
+        if (principal != null) {
+            User user = userService.findByEmail(principal.getName());
+            if (user != null) {
+                historyCount = aiEstimationRepository.findByUserIdOrderByCreatedAtDesc(user.getId()).size();
+            }
+        }
+        model.addAttribute("estimation", new AIEstimation());
+        model.addAttribute("historyCount", historyCount);
+        model.addAttribute("errorMsg", "Please enter valid numeric values for plot size (sq ft) and number of floors.");
+        return "user/estimator-form";
+    }
+
+    private List<Builder> findRecommendedBuilders(AIEstimation estimation) {
+        List<Builder> approved = builderService.getAllApprovedBuilders();
+        if (estimation == null || approved.isEmpty()) {
+            return approved;
+        }
+        BigDecimal estCost = estimation.getEstimatedCost();
+        String locLower = estimation.getLocation() != null ? estimation.getLocation().trim().toLowerCase() : "";
+        String typeLower = estimation.getConstructionType() != null ? estimation.getConstructionType().trim().toLowerCase() : "";
+
+        return approved.stream()
+                .sorted(Comparator
+                        .comparingInt((Builder b) -> scoreBuilderMatch(b, locLower, typeLower, estCost)).reversed()
+                        .thenComparing(b -> b.getRating() != null ? b.getRating() : BigDecimal.ZERO, Comparator.reverseOrder()))
+                .limit(6)
+                .toList();
+    }
+
+    private int scoreBuilderMatch(Builder b, String locLower, String typeLower, BigDecimal estCost) {
+        int score = 0;
+        if (!locLower.isEmpty() && b.getLocation() != null) {
+            String bLoc = b.getLocation().toLowerCase();
+            String firstToken = locLower.split("[,\\s]+")[0];
+            if (bLoc.contains(locLower) || (!firstToken.isEmpty() && bLoc.contains(firstToken))) {
+                score += 4;
+            }
+        }
+        if (!typeLower.isEmpty() && b.getSpecialization() != null) {
+            String spec = b.getSpecialization().toLowerCase();
+            if ((typeLower.contains("commercial") && spec.contains("commercial"))
+                    || (typeLower.contains("steel") && (spec.contains("steel") || spec.contains("industrial") || spec.contains("modular")))
+                    || (typeLower.contains("residential") && (spec.contains("residential") || spec.contains("villa") || spec.contains("apartment") || spec.contains("bungalow") || spec.contains("home")))
+                    || (typeLower.contains("concrete") && (spec.contains("civil") || spec.contains("residential") || spec.contains("commercial")))) {
+                score += 2;
+            }
+        }
+        if (estCost != null && b.getBudgetRangeMin() != null && b.getBudgetRangeMax() != null
+                && b.getBudgetRangeMin().compareTo(estCost) <= 0
+                && b.getBudgetRangeMax().compareTo(estCost) >= 0) {
+            score += 3;
+        }
+        return score;
     }
 }

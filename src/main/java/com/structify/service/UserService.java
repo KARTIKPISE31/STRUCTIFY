@@ -91,4 +91,39 @@ public class UserService {
     public long countUsersByRoleName(String roleName) {
         return userRepository.countByRoleName(roleName);
     }
+
+    public User findByEmail(String email) {
+        if (email == null) return null;
+        return userRepository.findByEmailIgnoreCase(email.trim()).orElse(null);
+    }
+
+    public User findById(UUID id) {
+        if (id == null) return null;
+        return userRepository.findById(id).orElse(null);
+    }
+
+    @Transactional
+    public User updateAccountProfile(User user, String fullName, String phone, String city, String bio, String profilePictureUrl) {
+        user.setFullName(fullName != null ? fullName.trim() : null);
+        user.setPhone(phone != null ? phone.trim() : null);
+        user.setCity(city != null ? city.trim() : null);
+        user.setBio(bio != null ? bio.trim() : null);
+        if (profilePictureUrl != null && !profilePictureUrl.trim().isEmpty()) {
+            user.setProfilePictureUrl(profilePictureUrl.trim());
+        }
+        return userRepository.save(user);
+    }
+
+    @Transactional
+    public void changePassword(User user, String currentPassword, String newPassword) {
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Current password is incorrect.");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new IllegalArgumentException("New password must be at least 6 characters long.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
 }
+

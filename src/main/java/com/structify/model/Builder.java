@@ -13,7 +13,7 @@ public class Builder {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
 
-    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
@@ -53,8 +53,18 @@ public class Builder {
     @Column(name = "profile_picture_url", length = 512)
     private String profilePictureUrl;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "license_document_url", length = 512)
+    private String licenseDocumentUrl;
+
+    @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = OffsetDateTime.now();
+        }
+    }
 
     public Builder() {}
 
@@ -187,5 +197,13 @@ public class Builder {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getLicenseDocumentUrl() {
+        return licenseDocumentUrl;
+    }
+
+    public void setLicenseDocumentUrl(String licenseDocumentUrl) {
+        this.licenseDocumentUrl = licenseDocumentUrl;
     }
 }

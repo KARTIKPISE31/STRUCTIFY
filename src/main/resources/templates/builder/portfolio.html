@@ -8,96 +8,96 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-custom navbar-expand-lg fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/builder/dashboard">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
             <div class="d-flex align-items-center gap-3">
-                <a href="/builder/dashboard" class="btn btn-secondary-custom py-2 px-3">
-                    <i class="bi bi-arrow-left"></i> Dashboard
+                <a href="/builder/dashboard" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Dashboard
                 </a>
-                <a class="btn btn-primary-custom py-2 px-3" href="/builder/portfolio/new">
-                    <i class="bi bi-plus-circle"></i> Add Project
+                <a class="btn btn-indigo btn-sm" href="/builder/portfolio/new">
+                    <i class="bi bi-plus-circle me-1"></i> Add Project
                 </a>
             </div>
         </div>
     </nav>
 
     <!-- Content -->
-    <div class="container py-5 mt-5">
-        <div class="row pt-4 mb-4">
+    <div class="container py-5">
+        <div class="row mb-4 animate-fade-in">
             <div class="col-md-8">
-                <h2 class="fw-bold">Firm Portfolio Showcase</h2>
-                <p class="text-muted">Present completed structural projects to clients. High quality photos and accurate details improve bookings.</p>
+                <h2 class="font-heading mb-1">Firm Portfolio Showcase</h2>
+                <p class="text-muted small">Present completed structural projects to clients. High quality photos and accurate details improve booking conversion.</p>
             </div>
             <div class="col-md-4 text-md-end d-flex align-items-center justify-content-md-end">
-                <a href="/builder/portfolio/new" class="btn btn-primary-custom px-4 py-3">
-                    <i class="bi bi-plus-circle"></i> Add New Project
+                <a href="/builder/portfolio/new" class="btn btn-indigo py-2 px-3">
+                    <i class="bi bi-plus-circle me-1"></i> Add New Project
                 </a>
             </div>
         </div>
 
         <!-- Empty State -->
-        <div th:if="${#lists.isEmpty(projects)}" class="card bg-white p-5 shadow-sm rounded-4 border-0 text-center my-4">
-            <div class="text-primary mb-3" style="font-size: 3.5rem;">
+        <div th:if="${#lists.isEmpty(projects)}" class="card-custom p-5 text-center my-4 animate-scale">
+            <div class="stat-icon-wrapper stat-icon-indigo mx-auto mb-3" style="width:64px; height:64px; font-size:1.8rem;">
                 <i class="bi bi-building-add"></i>
             </div>
-            <h4 class="fw-bold">Your Portfolio is Empty</h4>
-            <p class="text-muted mx-auto" style="max-width: 480px;">Showcase your experience by publishing your completed construction projects. Click the button below to add your first work.</p>
-            <a href="/builder/portfolio/new" class="btn btn-primary-custom px-4 py-3 mt-2 inline-block">
+            <h4 class="font-heading">Your Portfolio is Empty</h4>
+            <p class="text-muted small mx-auto" style="max-width: 480px;">Showcase your experience by publishing your completed construction projects. Click the button below to add your first work.</p>
+            <a href="/builder/portfolio/new" class="btn btn-indigo px-4 py-2 mt-2">
                 Create First Project
             </a>
         </div>
 
         <!-- Projects Grid -->
-        <div th:if="${!#lists.isEmpty(projects)}" class="row g-4">
+        <div th:if="${!#lists.isEmpty(projects)}" class="row g-4 animate-scale">
             <div th:each="project : ${projects}" class="col-md-6 col-lg-4">
-                <div class="card bg-white h-100 shadow-sm rounded-4 border-0 overflow-hidden position-relative" style="transition: transform 0.2s;">
+                <div class="card-custom h-100 p-0 overflow-hidden d-flex flex-column card-hover-lift">
                     
                     <!-- Cover image thumbnail -->
-                    <div style="height: 200px; background-color: var(--primary-light); overflow: hidden; position: relative;">
+                    <div style="height: 200px; background-color: var(--slate-100); overflow: hidden; position: relative;" class="border-bottom border-slate-200">
                         <!-- If images exist, show the first one -->
                         <img th:if="${!#lists.isEmpty(project.images)}" th:src="${project.images[0].imageUrl}" class="w-100 h-100 object-fit-cover" alt="Project image" onerror="this.src='https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=600&q=80'">
                         <!-- Default building icon if empty -->
-                        <div th:if="${#lists.isEmpty(project.images)}" class="d-flex w-100 h-100 align-items-center justify-content-center text-primary" style="font-size: 3rem;">
+                        <div th:if="${#lists.isEmpty(project.images)}" class="d-flex w-100 h-100 align-items-center justify-content-center text-indigo" style="font-size: 3rem;">
                             <i class="bi bi-building"></i>
                         </div>
                         
                         <!-- Budget Badge overlay -->
-                        <span class="badge bg-dark text-white rounded-pill px-3 py-2 fw-semibold position-absolute bottom-0 start-0 m-3 shadow" 
-                              th:text="${'₹' + #numbers.formatDecimal(project.budget * 84, 1, 'COMMA', 0, 'POINT')}">₹50,000</span>
+                        <span class="badge bg-slate-900 text-white rounded-pill px-3 py-2 fw-semibold position-absolute bottom-0 start-0 m-3 shadow-sm" 
+                              th:text="${'₹' + #numbers.formatDecimal(project.budget, 1, 'COMMA', 0, 'POINT')}">₹50,00,000</span>
                     </div>
 
                     <!-- Details body -->
-                    <div class="card-body p-4 d-flex flex-column">
-                        <h5 class="fw-bold mb-2 text-truncate" th:text="${project.title}">Waterfront Villa</h5>
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <h5 class="font-heading mb-2 text-truncate" th:text="${project.title}">Waterfront Villa</h5>
                         <div class="d-flex gap-2 align-items-center text-muted small mb-3">
-                            <span><i class="bi bi-geo-alt-fill text-danger"></i> <span th:text="${project.location}">Seattle, WA</span></span>
+                            <span><i class="bi bi-geo-alt-fill text-danger"></i> <span th:text="${project.location}">Chennai</span></span>
                             <span class="mx-1">•</span>
-                            <span><i class="bi bi-calendar-check-fill text-primary"></i> <span th:text="${project.completedDate}">2026-05-10</span></span>
+                            <span><i class="bi bi-calendar-check-fill text-indigo"></i> <span th:text="${project.completedDate}">2026-05-10</span></span>
                         </div>
-                        <p class="text-muted small mb-4 flex-grow-1" th:text="${project.description}">An architectural marvel...</p>
+                        <p class="text-muted small mb-4 flex-grow-1 text-truncate-2" th:text="${project.description}">An architectural marvel...</p>
                         
                         <!-- Showcase images count -->
                         <div th:if="${!#lists.isEmpty(project.images) and #lists.size(project.images) > 1}" class="text-muted small mb-3">
-                            <i class="bi bi-images text-secondary"></i> <span th:text="${#lists.size(project.images) + ' Photos'}">3 Photos</span>
+                            <i class="bi bi-images text-indigo me-1"></i> <span th:text="${#lists.size(project.images) + ' Photos'}">3 Photos</span>
                         </div>
 
                         <!-- Action controls -->
-                        <div class="d-flex gap-2 pt-2 border-top">
-                            <a th:href="@{/builder/portfolio/{id}/edit(id=${project.id})}" class="btn btn-secondary-custom btn-sm flex-grow-1 py-2">
-                                <i class="bi bi-pencil"></i> Edit
+                        <div class="d-flex gap-2 pt-3 border-top border-slate-200 mt-auto">
+                            <a th:href="@{/builder/portfolio/{id}/edit(id=${project.id})}" class="btn btn-outline-custom btn-sm flex-grow-1 py-1.5 text-center text-decoration-none">
+                                <i class="bi bi-pencil me-1"></i> Edit
                             </a>
                             <form th:action="@{/builder/portfolio/{id}/delete(id=${project.id})}" method="post" class="flex-grow-1" onsubmit="return confirm('Are you sure you want to delete this project?');">
-                                <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-2">
-                                    <i class="bi bi-trash"></i> Delete
+                                <button type="submit" class="btn btn-outline-danger btn-sm w-100 py-1.5">
+                                    <i class="bi bi-trash me-1"></i> Delete
                                 </button>
                             </form>
                         </div>
@@ -109,5 +109,6 @@
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

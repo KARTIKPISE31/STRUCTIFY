@@ -30,6 +30,12 @@ public class UserController {
     @Autowired
     private ReviewService reviewService;
 
+    @Autowired
+    private com.structify.service.AppointmentService appointmentService;
+
+    @Autowired
+    private com.structify.service.UserService userService;
+
     /**
      * Display standard client dashboard.
      */
@@ -81,7 +87,7 @@ public class UserController {
      * Display detailed profile and portfolio gallery of a vetted builder.
      */
     @GetMapping("/user/builders/{id}")
-    public String viewBuilderProfile(@PathVariable("id") UUID id, Model model) {
+    public String viewBuilderProfile(@PathVariable("id") UUID id, java.security.Principal principal, Model model) {
         Optional<Builder> builderOpt = builderService.getBuilderById(id);
         if (builderOpt.isEmpty() || !"APPROVED".equals(builderOpt.get().getVerificationStatus())) {
             return "redirect:/user/builders";
@@ -91,9 +97,21 @@ public class UserController {
         List<Project> projects = projectService.getPortfolioByBuilder(builder.getId());
         List<Review> reviews = reviewService.getBuilderReviews(builder.getId());
 
+        boolean canReview = false;
+        boolean isOwnerBuilder = false;
+        if (principal != null) {
+            com.structify.model.User currentUser = userService.findByEmail(principal.getName());
+            if (currentUser != null) {
+                isOwnerBuilder = builder.getUser().getId().equals(currentUser.getId());
+                canReview = !isOwnerBuilder && appointmentService.hasConfirmedConsultation(currentUser.getId(), builder.getId());
+            }
+        }
+
         model.addAttribute("builder", builder);
         model.addAttribute("projects", projects);
         model.addAttribute("reviews", reviews);
+        model.addAttribute("canReview", canReview);
+        model.addAttribute("isOwnerBuilder", isOwnerBuilder);
 
         return "user/builder-profile";
     }

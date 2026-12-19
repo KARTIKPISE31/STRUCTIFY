@@ -1,2 +1,19 @@
-src/main/resources/application.properties
+# Compiled class file
 target/
+*.class
+
+# Log files
+*.log
+run.log
+
+# Local uploads & secrets
+uploads/
+.env
+.env.*
+!.env.example
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

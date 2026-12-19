@@ -8,68 +8,68 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/dashboard">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
             <div class="d-flex align-items-center gap-3">
-                <span class="badge bg-danger text-white py-2 px-3 rounded-pill fw-semibold small">
-                    <i class="bi bi-shield-fill-check"></i> System Administrator
+                <span class="badge bg-danger text-white py-2 px-3">
+                    <i class="bi bi-shield-fill-check me-1"></i> System Administrator
                 </span>
-                <a class="btn btn-secondary-custom py-2 px-3" href="/logout">
-                    <i class="bi bi-box-arrow-right"></i> Sign Out
+                <a class="btn btn-outline-custom btn-sm" href="/logout">
+                    <i class="bi bi-box-arrow-right me-1"></i> Sign Out
                 </a>
             </div>
         </div>
     </nav>
 
     <!-- User Accounts Container -->
-    <div class="container py-5 mt-5">
-        <div class="row pt-4 mb-4">
+    <div class="container py-5">
+        <div class="row mb-4 animate-fade-in">
             <div class="col-12 d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="fw-bold">User Accounts</h2>
-                    <p class="text-muted">Monitor client and contractor accounts, and manage account statuses.</p>
+                    <h2 class="font-heading mb-1">User Accounts Management</h2>
+                    <p class="text-muted small mb-0">Monitor client and contractor accounts, and manage active or blocked access status.</p>
                 </div>
-                <a href="/admin/dashboard" class="btn btn-secondary-custom"><i class="bi bi-arrow-left"></i> Dashboard Portal</a>
+                <a href="/admin/dashboard" class="btn btn-outline-custom btn-sm"><i class="bi bi-arrow-left me-1"></i> Dashboard</a>
             </div>
         </div>
 
         <!-- Feedback Banners -->
         <div th:if="${param.updated}" class="alert alert-success border-0 small py-2 mb-4 alert-dismissible fade show" role="alert">
-            <i class="bi bi-check-circle-fill"></i> User status has been successfully updated.
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="padding: 0.75rem 1rem;"></button>
+            <i class="bi bi-check-circle-fill me-1"></i> User status has been successfully updated.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
         <!-- Search and Filters Panel -->
-        <div class="card border-0 shadow-sm rounded-4 bg-white p-3 mb-4">
+        <div class="card-custom p-3 mb-4 animate-scale">
             <div class="row g-3">
                 <!-- Search bar -->
                 <div class="col-md-5">
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" id="searchInput" class="form-control bg-light border-start-0" placeholder="Search by email...">
+                        <span class="input-group-text bg-white border-end-0 border-slate-300 text-slate-400"><i class="bi bi-search"></i></span>
+                        <input type="text" id="searchInput" class="form-control-custom border-start-0" placeholder="Search by email...">
                     </div>
                 </div>
                 <!-- Role Filter -->
                 <div class="col-md-3">
-                    <select id="roleFilter" class="form-select bg-light">
-                        <option value="">All Roles</option>
+                    <select id="roleFilter" class="form-select-custom">
+                        <option value="">All Account Roles</option>
                         <option value="ROLE_USER">Clients</option>
-                        <option value="ROLE_BUILDER">Builders</option>
+                        <option value="ROLE_BUILDER">Contractors</option>
                         <option value="ROLE_ADMIN">Administrators</option>
                     </select>
                 </div>
                 <!-- Status Filter -->
                 <div class="col-md-3">
-                    <select id="statusFilter" class="form-select bg-light">
+                    <select id="statusFilter" class="form-select-custom">
                         <option value="">All Statuses</option>
                         <option value="ACTIVE">Active Only</option>
                         <option value="BLOCKED">Blocked Only</option>
@@ -77,7 +77,7 @@
                 </div>
                 <!-- Reset Button -->
                 <div class="col-md-1">
-                    <button id="resetFilters" class="btn btn-light w-100" title="Reset Filters">
+                    <button id="resetFilters" class="btn btn-outline-custom w-100 h-100" title="Reset Filters">
                         <i class="bi bi-arrow-counterclockwise"></i>
                     </button>
                 </div>
@@ -85,85 +85,85 @@
         </div>
 
         <!-- Accounts Card -->
-        <div class="card border-0 shadow rounded-4 bg-white p-4">
+        <div class="card-custom p-4 animate-scale">
             <!-- Empty state check -->
             <div th:if="${#lists.isEmpty(users)}" class="text-center py-5">
-                <div class="feature-icon-wrapper mx-auto text-muted mb-3" style="background-color: #f8f9fa;">
-                    <i class="bi bi-people-fill text-muted" style="font-size: 2.2rem;"></i>
+                <div class="stat-icon-wrapper stat-icon-indigo mx-auto mb-3" style="width:54px; height:54px; font-size:1.5rem;">
+                    <i class="bi bi-people-fill"></i>
                 </div>
-                <h5 class="fw-bold">No Users Found</h5>
+                <h5 class="font-heading">No Users Found</h5>
                 <p class="text-muted small mb-0">No registered users exist in the database yet.</p>
             </div>
 
             <!-- Table content -->
             <div th:if="${!#lists.isEmpty(users)}" class="table-responsive">
                 <table class="table align-middle table-hover mb-0" id="usersTable">
-                    <thead class="table-light">
-                        <tr class="small fw-semibold text-muted">
-                            <th>Email Address</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Registered Time</th>
-                            <th class="text-center">Status Action</th>
+                    <thead>
+                        <tr class="small fw-semibold text-muted border-bottom border-slate-200">
+                            <th class="pb-3">Email Address</th>
+                            <th class="pb-3">Role</th>
+                            <th class="pb-3">Status</th>
+                            <th class="pb-3">Registered Date</th>
+                            <th class="text-center pb-3">Status Action</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr th:each="user : ${users}" class="user-row small" 
+                        <tr th:each="user : ${users}" class="user-row small border-bottom border-slate-100" 
                             th:data-email="${user.email}"
                             th:data-role="${user.role.name}"
                             th:data-status="${user.status}">
                             <!-- Email -->
                             <td>
-                                <div class="fw-bold text-dark fs-6" th:text="${user.email}">user@example.com</div>
+                                <div class="fw-bold text-slate-800" th:text="${user.email}">user@example.com</div>
                             </td>
                             <!-- Role badge -->
                             <td>
-                                <span th:if="${user.role.name == 'ROLE_ADMIN'}" class="badge bg-dark text-white rounded-pill px-2 py-1">
-                                    <i class="bi bi-shield-lock-fill"></i> Admin
+                                <span th:if="${user.role.name == 'ROLE_ADMIN'}" class="badge bg-slate-900 text-white rounded-pill px-2.5 py-1">
+                                    <i class="bi bi-shield-lock-fill me-1"></i> Admin
                                 </span>
-                                <span th:if="${user.role.name == 'ROLE_BUILDER'}" class="badge bg-success text-white rounded-pill px-2 py-1">
-                                    <i class="bi bi-hammer"></i> Builder
+                                <span th:if="${user.role.name == 'ROLE_BUILDER'}" class="badge badge-indigo rounded-pill px-2.5 py-1">
+                                    <i class="bi bi-hammer me-1"></i> Builder
                                 </span>
-                                <span th:if="${user.role.name == 'ROLE_USER'}" class="badge bg-primary text-white rounded-pill px-2 py-1">
-                                    <i class="bi bi-person-fill"></i> Client
+                                <span th:if="${user.role.name == 'ROLE_USER'}" class="badge bg-slate-200 text-slate-800 rounded-pill px-2.5 py-1">
+                                    <i class="bi bi-person-fill me-1"></i> Client
                                 </span>
                             </td>
                             <!-- Status badge -->
                             <td>
-                                <span th:if="${user.status == 'ACTIVE'}" class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-1 border border-success border-opacity-25 fw-semibold">
-                                    <span class="status-indicator success d-inline-block align-middle me-1" style="margin-right: 4px; width: 6px; height: 6px;"></span> Active
+                                <span th:if="${user.status == 'ACTIVE'}" class="badge badge-emerald rounded-pill px-3 py-1 fw-semibold">
+                                    Active
                                 </span>
-                                <span th:if="${user.status == 'BLOCKED'}" class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 py-1 border border-danger border-opacity-25 fw-semibold">
-                                    <span class="status-indicator d-inline-block align-middle me-1" style="margin-right: 4px; width: 6px; height: 6px; background-color: #dc3545; box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);"></span> Blocked
+                                <span th:if="${user.status == 'BLOCKED'}" class="badge bg-danger text-white rounded-pill px-3 py-1 fw-semibold">
+                                    Blocked
                                 </span>
                             </td>
                             <!-- Registered Time -->
-                            <td>
+                            <td class="text-muted">
                                 <span th:if="${user.createdAt != null}" th:text="${#temporals.format(user.createdAt, 'yyyy-MM-dd HH:mm')}">2026-06-18 12:00</span>
-                                <span th:if="${user.createdAt == null}" class="text-muted">N/A</span>
+                                <span th:if="${user.createdAt == null}">N/A</span>
                             </td>
                             <!-- Actions -->
                             <td class="text-center">
                                 <div th:if="${user.role.name != 'ROLE_ADMIN'}">
                                     <!-- Toggle Status Form -->
                                     <form th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" method="POST" class="d-inline">
-                                        <button th:if="${user.status == 'ACTIVE'}" type="submit" class="btn btn-outline-danger btn-sm px-3 rounded-pill fw-semibold btn-toggle-action">
-                                            <i class="bi bi-slash-circle"></i> Block
+                                        <button th:if="${user.status == 'ACTIVE'}" type="submit" class="btn btn-outline-danger btn-sm px-3 rounded-pill fw-semibold">
+                                            <i class="bi bi-slash-circle me-1"></i> Block
                                         </button>
-                                        <button th:if="${user.status == 'BLOCKED'}" type="submit" class="btn btn-outline-success btn-sm px-3 rounded-pill fw-semibold btn-toggle-action">
-                                            <i class="bi bi-check-circle"></i> Unblock
+                                        <button th:if="${user.status == 'BLOCKED'}" type="submit" class="btn btn-emerald btn-sm px-3 rounded-pill fw-semibold">
+                                            <i class="bi bi-check-circle me-1"></i> Unblock
                                         </button>
                                     </form>
                                 </div>
                                 <div th:if="${user.role.name == 'ROLE_ADMIN'}">
-                                    <span class="text-muted small"><i class="bi bi-lock-fill"></i> System Locked</span>
+                                    <span class="text-muted small"><i class="bi bi-lock-fill me-1"></i> System Locked</span>
                                 </div>
                             </td>
                         </tr>
                         <!-- No matches client-side helper row -->
                         <tr id="noMatchesRow" style="display: none;">
                             <td colspan="5" class="text-center py-4 text-muted small">
-                                <i class="bi bi-info-circle"></i> No user profiles match the selected search filters.
+                                <i class="bi bi-info-circle me-1"></i> No user profiles match the selected search filters.
                             </td>
                         </tr>
                     </tbody>
@@ -229,5 +229,6 @@
             });
         });
     </script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

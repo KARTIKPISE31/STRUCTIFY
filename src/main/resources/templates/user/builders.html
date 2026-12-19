@@ -8,56 +8,65 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .text-truncate-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/dashboard">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
             <div class="d-flex align-items-center gap-3">
-                <a href="/user/dashboard" class="btn btn-secondary-custom py-2 px-3">
-                    <i class="bi bi-arrow-left"></i> Dashboard
+                <a href="/user/dashboard" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Dashboard
                 </a>
-                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
-                    <i class="bi bi-person-fill"></i> Client Account
+                <span class="badge badge-indigo py-2 px-3">
+                    <i class="bi bi-person-fill me-1"></i> Client Portal
                 </span>
             </div>
         </div>
     </nav>
 
     <!-- Main Container -->
-    <div class="container py-5 mt-5">
-        <div class="row pt-4 mb-4">
+    <div class="container py-5">
+        <div class="row mb-4 animate-fade-in">
             <div class="col-12">
-                <h2 class="fw-bold">Vetted Builder Directory</h2>
-                <p class="text-muted">Find and connect with professional, background-checked contractors specializing in modern construction solutions.</p>
+                <h2 class="font-heading mb-1">Vetted Builder Directory</h2>
+                <p class="text-muted small">Find and connect with professional, background-checked contractors across India.</p>
             </div>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 animate-scale">
             <!-- Sidebar Filter Panel -->
             <div class="col-lg-3">
-                <div class="card bg-white p-4 shadow-sm rounded-4 border-0">
-                    <h5 class="fw-bold mb-4"><i class="bi bi-funnel text-primary"></i> Filter Builders</h5>
+                <div class="card-custom p-4">
+                    <h5 class="font-heading mb-4"><i class="bi bi-funnel text-indigo me-1"></i> Filter Builders</h5>
                     <form th:action="@{/user/builders}" method="get">
                         <!-- Search Keyword -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted">Keyword</label>
+                            <label class="form-label-custom">Keyword</label>
                             <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search small text-muted"></i></span>
-                                <input type="text" name="keyword" class="form-control bg-light border-start-0" placeholder="e.g. Acme, Steel" th:value="${keyword}">
+                                <span class="input-group-text bg-white border-end-0 border-slate-300"><i class="bi bi-search text-slate-400"></i></span>
+                                <input type="text" name="keyword" class="form-control-custom border-start-0" placeholder="e.g. Apex, Steel" th:value="${keyword}">
                             </div>
                         </div>
 
                         <!-- Specialization -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted">Specialization</label>
-                            <select name="specialization" class="form-select bg-light">
+                            <label class="form-label-custom">Specialization</label>
+                            <select name="specialization" class="form-select-custom">
                                 <option value="">All Specializations</option>
                                 <option th:each="spec : ${specializations}" th:value="${spec}" th:text="${spec}" th:selected="${spec == selectedSpecialization}"></option>
                             </select>
@@ -65,8 +74,8 @@
 
                         <!-- Location -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted">Location</label>
-                            <select name="location" class="form-select bg-light">
+                            <label class="form-label-custom">Location</label>
+                            <select name="location" class="form-select-custom">
                                 <option value="">All Locations</option>
                                 <option th:each="loc : ${locations}" th:value="${loc}" th:text="${loc}" th:selected="${loc == selectedLocation}"></option>
                             </select>
@@ -74,25 +83,25 @@
 
                         <!-- Budget Range -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted">Min Budget (₹)</label>
-                            <input type="number" name="minBudget" class="form-control bg-light" placeholder="Min" th:value="${minBudget}" min="0">
+                            <label class="form-label-custom">Min Budget (₹)</label>
+                            <input type="number" name="minBudget" class="form-control-custom" placeholder="Min" th:value="${minBudget}" min="0">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted">Max Budget (₹)</label>
-                            <input type="number" name="maxBudget" class="form-control bg-light" placeholder="Max" th:value="${maxBudget}" min="0">
+                            <label class="form-label-custom">Max Budget (₹)</label>
+                            <input type="number" name="maxBudget" class="form-control-custom" placeholder="Max" th:value="${maxBudget}" min="0">
                         </div>
 
                         <!-- Experience -->
                         <div class="mb-3">
-                            <label class="form-label small fw-semibold text-muted">Min Experience (Years)</label>
-                            <input type="number" name="minExperience" class="form-control bg-light" placeholder="e.g. 5" th:value="${minExperience}" min="0">
+                            <label class="form-label-custom">Min Experience (Years)</label>
+                            <input type="number" name="minExperience" class="form-control-custom" placeholder="e.g. 5" th:value="${minExperience}" min="0">
                         </div>
 
                         <!-- Rating -->
                         <div class="mb-4">
-                            <label class="form-label small fw-semibold text-muted">Min Rating</label>
-                            <select name="minRating" class="form-select bg-light">
+                            <label class="form-label-custom">Min Rating</label>
+                            <select name="minRating" class="form-select-custom">
                                 <option value="">Any Rating</option>
                                 <option value="1" th:selected="${minRating != null and minRating.doubleValue() == 1.0}">1+ Star</option>
                                 <option value="2" th:selected="${minRating != null and minRating.doubleValue() == 2.0}">2+ Stars</option>
@@ -103,8 +112,8 @@
                         </div>
 
                         <!-- Action Buttons -->
-                        <button type="submit" class="btn btn-primary-custom w-100 mb-2 py-2">Apply Filters</button>
-                        <a th:href="@{/user/builders}" class="btn btn-secondary-custom w-100 py-2 text-center d-block">Reset Filters</a>
+                        <button type="submit" class="btn btn-indigo w-100 mb-2 py-2">Apply Filters</button>
+                        <a th:href="@{/user/builders}" class="btn btn-outline-custom w-100 py-2 text-center d-block">Reset Filters</a>
                     </form>
                 </div>
             </div>
@@ -112,70 +121,64 @@
             <!-- Builders Listing Grid -->
             <div class="col-lg-9">
                 <!-- Empty State -->
-                <div th:if="${#lists.isEmpty(builders)}" class="card bg-white p-5 shadow-sm rounded-4 border-0 text-center">
-                    <div class="text-primary mb-3" style="font-size: 3rem;">
-                        <i class="bi bi-info-circle"></i>
+                <div th:if="${#lists.isEmpty(builders)}" class="card-custom p-5 text-center">
+                    <div class="stat-icon-wrapper stat-icon-indigo mx-auto mb-3" style="width:64px; height:64px; font-size:1.8rem;">
+                        <i class="bi bi-info-circle-fill"></i>
                     </div>
-                    <h4 class="fw-bold">No Builders Found</h4>
-                    <p class="text-muted mx-auto" style="max-width: 480px;">No approved contractors match your current filtering criteria. Try expanding your search options or clearing filters.</p>
-                    <a th:href="@{/user/builders}" class="btn btn-primary-custom px-4 py-2 mt-2">Clear Filters</a>
+                    <h4 class="font-heading">No Builders Found</h4>
+                    <p class="text-muted small mx-auto" style="max-width: 480px;">No approved contractors match your current filtering criteria. Try expanding your search options or clearing filters.</p>
+                    <a th:href="@{/user/builders}" class="btn btn-indigo px-4 py-2 mt-2">Clear Filters</a>
                 </div>
 
                 <!-- Grid -->
                 <div th:if="${!#lists.isEmpty(builders)}" class="row g-4">
                     <div th:each="builder : ${builders}" class="col-md-6">
-                        <div class="card bg-white h-100 shadow-sm border-0 rounded-4 overflow-hidden position-relative d-flex flex-column" style="transition: transform 0.2s;">
-                            <!-- Cover Accent -->
-                            <div style="height: 8px; background-color: var(--primary-color);"></div>
-
-                            <div class="card-body p-4 d-flex flex-column flex-grow-1">
-                                <!-- Top Row: Logo & Rating -->
-                                <div class="d-flex justify-content-between align-items-start mb-3">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <!-- Profile Picture -->
-                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border" style="width: 50px; height: 50px; overflow: hidden;">
-                                            <img th:if="${builder.profilePictureUrl != null and !builder.profilePictureUrl.isEmpty()}" th:src="${builder.profilePictureUrl}" class="w-100 h-100 object-fit-cover" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                            <span style="display: none;" class="fw-bold text-primary" th:text="${#strings.substring(builder.companyName, 0, 1)}">B</span>
-                                            <!-- Fallback if null -->
-                                            <i th:if="${builder.profilePictureUrl == null or builder.profilePictureUrl.isEmpty()}" class="bi bi-building text-primary" style="font-size: 1.25rem;"></i>
-                                        </div>
-                                        <div>
-                                            <h5 class="fw-bold mb-1 text-truncate" style="max-width: 200px;" th:text="${builder.companyName}">Construction Inc.</h5>
-                                            <span class="badge bg-primary-light text-primary rounded-pill px-2.5 py-1 small" th:text="${builder.specialization}">Residential</span>
-                                        </div>
+                        <div class="card-custom h-100 p-4 d-flex flex-column card-hover-lift">
+                            <!-- Top Row: Logo & Rating -->
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <!-- Profile Picture -->
+                                    <div class="rounded-circle bg-slate-100 d-flex align-items-center justify-content-center border" style="width: 48px; height: 48px; overflow: hidden; flex-shrink:0;">
+                                        <img th:if="${builder.profilePictureUrl != null and !builder.profilePictureUrl.isEmpty()}" th:src="${builder.profilePictureUrl}" class="w-100 h-100 object-fit-cover" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <span style="display: none;" class="fw-bold text-indigo" th:text="${#strings.substring(builder.companyName, 0, 1)}">B</span>
+                                        <i th:if="${builder.profilePictureUrl == null or builder.profilePictureUrl.isEmpty()}" class="bi bi-building text-indigo fs-5"></i>
                                     </div>
-                                    <!-- Star Rating Badge -->
-                                    <div class="badge bg-warning text-dark px-2.5 py-1.5 rounded-pill d-flex align-items-center gap-1 fw-bold">
-                                        <i class="bi bi-star-fill text-dark small"></i>
-                                        <span th:text="${builder.rating != null ? #numbers.formatDecimal(builder.rating, 1, 1) : '0.0'}">4.8</span>
+                                    <div>
+                                        <h5 class="font-heading mb-1 text-truncate" style="max-width: 180px;" th:text="${builder.companyName}">Construction Inc.</h5>
+                                        <span class="badge badge-indigo" th:text="${builder.specialization}">Residential</span>
                                     </div>
                                 </div>
+                                <!-- Star Rating Badge -->
+                                <div class="badge bg-warning text-dark px-2.5 py-1 rounded-pill d-flex align-items-center gap-1 fw-bold">
+                                    <i class="bi bi-star-fill text-dark small"></i>
+                                    <span th:text="${builder.rating != null ? #numbers.formatDecimal(builder.rating, 1, 1) : '0.0'}">4.8</span>
+                                </div>
+                            </div>
 
-                                <!-- Brief Bio Description -->
-                                <p class="text-muted small mb-4 flex-grow-1 text-truncate-3" th:text="${builder.bio != null and !builder.bio.trim().isEmpty() ? builder.bio : 'No profile bio provided yet by the builder.'}">
-                                    Experienced contractor specializing in high-end structural modifications...
-                                </p>
+                            <!-- Brief Bio Description -->
+                            <p class="text-muted small mb-4 flex-grow-1 text-truncate-3" th:text="${builder.bio != null and !builder.bio.trim().isEmpty() ? builder.bio : 'No profile bio provided yet by the builder.'}">
+                                Experienced contractor specializing in high-end structural modifications...
+                            </p>
 
-                                <!-- Details List -->
-                                <div class="border-top pt-3 mt-auto">
-                                    <div class="row g-2 text-muted small">
-                                        <div class="col-6">
-                                            <i class="bi bi-geo-alt text-danger me-1"></i> <span th:text="${builder.location}">Seattle, WA</span>
-                                        </div>
-                                        <div class="col-6 text-end">
-                                            <i class="bi bi-briefcase text-secondary me-1"></i> <span th:text="${builder.experienceYears + ' yrs exp'}">5 yrs exp</span>
-                                        </div>
-                                        <div class="col-12 mt-2">
-                                            <i class="bi bi-currency-rupee text-success me-1"></i> Budget: 
-                                            <span class="fw-semibold text-dark" th:text="${'₹' + #numbers.formatDecimal(builder.budgetRangeMin, 1, 'COMMA', 0, 'POINT') + ' - ₹' + #numbers.formatDecimal(builder.budgetRangeMax, 1, 'COMMA', 0, 'POINT')}">₹10,00,000 - ₹1,00,00,000</span>
-                                        </div>
+                            <!-- Details List -->
+                            <div class="border-top border-slate-200 pt-3 mt-auto">
+                                <div class="row g-2 text-muted small">
+                                    <div class="col-6">
+                                        <i class="bi bi-geo-alt-fill text-danger me-1"></i> <span th:text="${builder.location}">Chennai</span>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <i class="bi bi-award-fill text-indigo me-1"></i> <span th:text="${builder.experienceYears + ' yrs exp'}">5 yrs exp</span>
+                                    </div>
+                                    <div class="col-12 mt-2">
+                                        <i class="bi bi-currency-rupee text-success me-1"></i> Budget: 
+                                        <span class="fw-semibold text-slate-900" th:text="${'₹' + #numbers.formatDecimal(builder.budgetRangeMin, 1, 'COMMA', 0, 'POINT') + ' - ₹' + #numbers.formatDecimal(builder.budgetRangeMax, 1, 'COMMA', 0, 'POINT')}">₹10,00,000 - ₹1,00,00,000</span>
                                     </div>
                                 </div>
+                            </div>
 
-                                <!-- CTAs -->
-                                <div class="mt-4 pt-2">
-                                    <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-primary-custom w-100 py-2 btn-sm">Explore Portfolio</a>
-                                </div>
+                            <!-- CTAs -->
+                            <div class="mt-4 pt-2">
+                                <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-indigo w-100 py-2 btn-sm">Explore Portfolio</a>
                             </div>
                         </div>
                     </div>
@@ -184,18 +187,8 @@
         </div>
     </div>
 
-    <!-- Custom CSS styles specifically for card text wrapping -->
-    <style>
-        .text-truncate-3 {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-    </style>
-
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

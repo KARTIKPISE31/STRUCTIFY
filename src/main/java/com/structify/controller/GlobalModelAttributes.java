@@ -18,6 +18,9 @@ public class GlobalModelAttributes {
     @Autowired
     private NotificationService notificationService;
 
+    @Autowired
+    private com.structify.service.DirectMessageService directMessageService;
+
     @ModelAttribute("unreadNotificationsCount")
     public long addUnreadNotificationsCount(Principal principal) {
         if (principal == null) {
@@ -31,6 +34,22 @@ public class GlobalModelAttributes {
             }
         } catch (Exception e) {
             // Safe fallback if context is not fully loaded
+        }
+        return 0;
+    }
+
+    @ModelAttribute("unreadMessagesCount")
+    public long addUnreadMessagesCount(Principal principal) {
+        if (principal == null) {
+            return 0;
+        }
+        try {
+            User user = userRepository.findByEmail(principal.getName()).orElse(null);
+            if (user != null) {
+                return directMessageService.getUnreadCount(user.getId());
+            }
+        } catch (Exception e) {
+            // Safe fallback
         }
         return 0;
     }

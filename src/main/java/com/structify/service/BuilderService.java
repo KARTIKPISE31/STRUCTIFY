@@ -30,43 +30,66 @@ public class BuilderService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private NotificationService notificationService;
+
+    @Autowired
+    private EmailService emailService;
+
     /**
      * Registers a new Builder: creates user account and saves builder profile with PENDING status.
      */
     @Transactional
     public Builder registerBuilder(BuilderRegistrationDto dto) {
+        return registerBuilder(dto, null);
+    }
+
+    @Transactional
+    public Builder registerBuilder(BuilderRegistrationDto dto, String licenseDocumentUrl) {
         String cleanEmail = dto.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmailIgnoreCase(cleanEmail)) {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
-        if (builderRepository.existsByLicenseNumber(dto.getLicenseNumber())) {
+        if (builderRepository.existsByLicenseNumber(dto.getLicenseNumber().trim())) {
             throw new IllegalArgumentException("A contractor license number with this ID is already registered.");
         }
 
-        // Fetch ROLE_BUILDER role
         Role builderRole = roleRepository.findByName("ROLE_BUILDER")
-                .orElseThrow(() -> new IllegalStateException("ROLE_BUILDER was not found in the database. Please run schema.sql seeding first."));
+                .orElseThrow(() -> new IllegalStateException("ROLE_BUILDER was not found in the database."));
 
-        // 1. Create and save User credentials
         User user = new User(
                 cleanEmail,
                 passwordEncoder.encode(dto.getPassword()),
                 builderRole,
                 "ACTIVE"
         );
+        user.setFullName(dto.getCompanyName());
+        user.setPhone(dto.getContactNumber());
+        user.setCity(dto.getLocation());
         user = userRepository.save(user);
 
-        // 2. Create and save Builder registration profile
         Builder builder = new Builder(
                 user,
-                dto.getBusinessName(),
-                dto.getLicenseNumber(),
+                dto.getCompanyName().trim(),
+                dto.getLicenseNumber().trim(),
                 dto.getExperienceYears(),
-                dto.getSpecialization(),
-                dto.getPhone(),
-                dto.getAddress(),
+                dto.getSpecialization().trim(),
+                dto.getContactNumber().trim(),
+                dto.getLocation().trim(),
                 "PENDING"
         );
+        if (dto.getBudgetRangeMin() != null) {
+            builder.setBudgetRangeMin(dto.getBudgetRangeMin());
+        }
+        if (dto.getBudgetRangeMax() != null) {
+            builder.setBudgetRangeMax(dto.getBudgetRangeMax());
+        }
+        if (dto.getBio() != null && !dto.getBio().trim().isEmpty()) {
+            builder.setBio(dto.getBio().trim());
+        }
+        if (licenseDocumentUrl != null && !licenseDocumentUrl.isBlank()) {
+            builder.setLicenseDocumentUrl(licenseDocumentUrl);
+        }
 
         return builderRepository.save(builder);
     }
@@ -87,6 +110,17 @@ public class BuilderService {
                 .orElseThrow(() -> new IllegalArgumentException("Builder profile not found with ID: " + builderId));
         builder.setVerificationStatus("APPROVED");
         builderRepository.save(builder);
+        notificationService.sendNotification(
+                builder.getUser(),
+                "Contractor Account Approved",
+                "Congratulations! Your firm '" + builder.getCompanyName() + "' has been verified and is now live in the Structify builder directory.",
+                "VERIFICATION"
+        );
+        emailService.sendEmailAsync(
+                builder.getUser().getEmail(),
+                "Structify — Your Contractor Account is Approved!",
+                "Hello " + builder.getCompanyName() + ",\n\nYour license has been verified and your builder profile is now live on Structify."
+        );
     }
 
     /**
@@ -98,6 +132,17 @@ public class BuilderService {
                 .orElseThrow(() -> new IllegalArgumentException("Builder profile not found with ID: " + builderId));
         builder.setVerificationStatus("REJECTED");
         builderRepository.save(builder);
+        notificationService.sendNotification(
+                builder.getUser(),
+                "Contractor Verification Declined",
+                "Your verification application for '" + builder.getCompanyName() + "' was declined. Please check your license details and contact support.",
+                "VERIFICATION"
+        );
+        emailService.sendEmailAsync(
+                builder.getUser().getEmail(),
+                "Structify — Contractor Verification Update",
+                "Hello " + builder.getCompanyName() + ",\n\nWe could not verify your license application. Please double-check your license number and contact support."
+        );
     }
 
     /**
@@ -171,4 +216,15 @@ public class BuilderService {
                 minRating
         );
     }
+
+    public List<Builder> getAllApprovedBuilders() {
+        return builderRepository.findByVerificationStatus("APPROVED");
+    }
+
+    @Transactional
+    public Builder saveBuilder(Builder builder) {
+        return builderRepository.save(builder);
+    }
 }
+
+

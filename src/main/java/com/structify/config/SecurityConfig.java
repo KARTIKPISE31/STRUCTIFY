@@ -23,7 +23,6 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // Hashing passwords with strength factor of 12
         return new BCryptPasswordEncoder(12);
     }
 
@@ -44,41 +43,41 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .authenticationProvider(authenticationProvider())
-            // Route Authorizations
             .authorizeHttpRequests(authorize -> authorize
-                // Public paths
                 .requestMatchers(
                     "/",
-                    "/db-check",
+                    "/health",
                     "/demo",
                     "/register",
                     "/register/user",
                     "/register/builder",
                     "/login",
                     "/forgot-password",
+                    "/reset-password",
                     "/css/**",
                     "/js/**",
-                    "/images/**"
+                    "/images/**",
+                    "/uploads/**"
                 ).permitAll()
-                
+
+                // Admin & diagnostic paths
+                .requestMatchers("/admin/**", "/db-check", "/h2-console/**").hasRole("ADMIN")
+
                 // Role-based protected paths
-                .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/builder/**").hasRole("BUILDER")
                 .requestMatchers("/user/**", "/projects/**").hasAnyRole("USER", "BUILDER", "ADMIN")
-                
-                // Any other page requires general authentication
+
+                // Shared authenticated features (profile, messages, notifications, dashboard)
                 .anyRequest().authenticated()
             )
-            // Custom Form Login
             .formLogin(form -> form
                 .loginPage("/login")
-                .usernameParameter("email") // Login with email
+                .usernameParameter("email")
                 .passwordParameter("password")
-                .defaultSuccessUrl("/dashboard", true) // Redirect to role-routing dashboard
+                .defaultSuccessUrl("/dashboard", true)
                 .failureUrl("/login?error=true")
                 .permitAll()
             )
-            // Custom Logout configuration
             .logout(logout -> logout
                 .logoutRequestMatcher(new AntPathRequestMatcher("/logout"))
                 .logoutSuccessUrl("/login?logout=true")
@@ -86,9 +85,8 @@ public class SecurityConfig {
                 .deleteCookies("JSESSIONID")
                 .permitAll()
             )
-            // Enable CSRF protection for Thymeleaf forms
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/db-check")) // Ignore check endpoint for utility calls
-            .headers(headers -> headers.frameOptions(frame -> frame.disable()));
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/h2-console/**"))
+            .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
 
         return http.build();
     }

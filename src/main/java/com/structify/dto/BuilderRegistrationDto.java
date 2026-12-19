@@ -6,9 +6,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
+import java.math.BigDecimal;
+
 public class BuilderRegistrationDto {
 
-    // User Credentials
     @NotBlank(message = "Email is required")
     @Email(message = "Please enter a valid email address")
     private String email;
@@ -20,9 +21,8 @@ public class BuilderRegistrationDto {
     @NotBlank(message = "Confirm password is required")
     private String confirmPassword;
 
-    // Builder Licensing Details
-    @NotBlank(message = "Business name is required")
-    private String businessName;
+    @NotBlank(message = "Company / business name is required")
+    private String companyName;
 
     @NotBlank(message = "License number is required")
     private String licenseNumber;
@@ -34,11 +34,15 @@ public class BuilderRegistrationDto {
     @NotBlank(message = "Specialization is required")
     private String specialization;
 
-    @NotBlank(message = "Phone number is required")
-    private String phone;
+    @NotBlank(message = "Contact phone number is required")
+    private String contactNumber;
 
-    @NotBlank(message = "Physical office address is required")
-    private String address;
+    @NotBlank(message = "Business location is required")
+    private String location;
+
+    private BigDecimal budgetRangeMin = BigDecimal.ZERO;
+    private BigDecimal budgetRangeMax = BigDecimal.ZERO;
+    private String bio;
 
     public BuilderRegistrationDto() {}
 
@@ -66,12 +70,21 @@ public class BuilderRegistrationDto {
         this.confirmPassword = confirmPassword;
     }
 
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    // Backwards-compatible aliases for businessName / phone / address
     public String getBusinessName() {
-        return businessName;
+        return companyName;
     }
 
     public void setBusinessName(String businessName) {
-        this.businessName = businessName;
+        this.companyName = businessName;
     }
 
     public String getLicenseNumber() {
@@ -98,20 +111,60 @@ public class BuilderRegistrationDto {
         this.specialization = specialization;
     }
 
+    public String getContactNumber() {
+        return contactNumber;
+    }
+
+    public void setContactNumber(String contactNumber) {
+        this.contactNumber = contactNumber;
+    }
+
     public String getPhone() {
-        return phone;
+        return contactNumber;
     }
 
     public void setPhone(String phone) {
-        this.phone = phone;
+        this.contactNumber = phone;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 
     public String getAddress() {
-        return address;
+        return location;
     }
 
     public void setAddress(String address) {
-        this.address = address;
+        this.location = address;
+    }
+
+    public BigDecimal getBudgetRangeMin() {
+        return budgetRangeMin;
+    }
+
+    public void setBudgetRangeMin(BigDecimal budgetRangeMin) {
+        this.budgetRangeMin = budgetRangeMin;
+    }
+
+    public BigDecimal getBudgetRangeMax() {
+        return budgetRangeMax;
+    }
+
+    public void setBudgetRangeMax(BigDecimal budgetRangeMax) {
+        this.budgetRangeMax = budgetRangeMax;
+    }
+
+    public String getBio() {
+        return bio;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
     }
 
     public boolean passwordsMatch() {

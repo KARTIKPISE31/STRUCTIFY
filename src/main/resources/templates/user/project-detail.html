@@ -8,79 +8,79 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/dashboard">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
             <div class="d-flex align-items-center gap-3">
-                <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-secondary-custom py-2 px-3">
-                    <i class="bi bi-arrow-left"></i> Builder Portfolio
+                <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-outline-custom btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Builder Portfolio
                 </a>
-                <span class="badge bg-primary-light text-primary py-2 px-3 rounded-pill fw-semibold small">
-                    <i class="bi bi-person-fill"></i> Client Portal
+                <span class="badge badge-indigo py-2 px-3">
+                    <i class="bi bi-person-fill me-1"></i> Client Portal
                 </span>
             </div>
         </div>
     </nav>
 
     <!-- Main Container -->
-    <div class="container py-5 mt-5">
+    <div class="container py-5">
         <!-- Back navigation breadcrumb -->
-        <div class="row pt-4 mb-3">
+        <div class="row mb-3 animate-fade-in">
             <div class="col-12">
                 <div class="d-flex align-items-center gap-2 text-muted small fw-semibold">
                     <a href="/user/builders" class="text-decoration-none text-muted">Builders</a>
                     <span>/</span>
                     <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="text-decoration-none text-muted" th:text="${builder.companyName}">Builder Profile</a>
                     <span>/</span>
-                    <span class="text-dark fw-bold" th:text="${project.title}">Project Detail</span>
+                    <span class="text-slate-900 fw-bold" th:text="${project.title}">Project Detail</span>
                 </div>
             </div>
         </div>
 
         <!-- Project Hero Card -->
-        <div class="card bg-white p-4 p-md-5 shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-custom p-4 p-md-5 mb-4 animate-scale">
             <div class="row g-4 align-items-center">
                 <div class="col-lg-8">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                        <span class="badge bg-primary-light text-primary rounded-pill px-3 py-1.5 fw-semibold" th:text="${builder.specialization}">Specialized Work</span>
-                        <span class="badge bg-success text-white rounded-pill px-3 py-1.5 fw-semibold">
+                        <span class="badge badge-indigo" th:text="${builder.specialization}">Specialized Work</span>
+                        <span class="badge badge-emerald">
                             <i class="bi bi-check-circle-fill me-1"></i> Completed Work
                         </span>
                     </div>
-                    <h1 class="fw-bold mb-3 display-6" th:text="${project.title}">Grand Emerald Luxury Villa</h1>
+                    <h1 class="font-heading mb-3 display-6" th:text="${project.title}">Grand Emerald Luxury Villa</h1>
                     <div class="d-flex flex-wrap align-items-center gap-4 text-muted small">
-                        <span><i class="bi bi-geo-alt-fill text-danger fs-6 me-1"></i> <strong th:text="${project.location}">Chennai, Tamil Nadu</strong></span>
+                        <span><i class="bi bi-geo-alt-fill text-danger fs-6 me-1"></i> <strong th:text="${project.location}" class="text-slate-800">Chennai</strong></span>
                         <span>•</span>
-                        <span><i class="bi bi-calendar-check-fill text-primary fs-6 me-1"></i> Completed: <strong th:text="${project.completedDate}">2026-03-15</strong></span>
+                        <span><i class="bi bi-calendar-check-fill text-indigo fs-6 me-1"></i> Completed: <strong th:text="${project.completedDate}" class="text-slate-800">2026-03-15</strong></span>
                     </div>
                 </div>
                 <div class="col-lg-4 text-lg-end">
-                    <div class="p-3 bg-light rounded-4 d-inline-block text-start w-100" style="max-width: 300px;">
+                    <div class="p-3 bg-slate-100 rounded-4 d-inline-block text-start w-100 border border-slate-200" style="max-width: 300px;">
                         <span class="text-muted small d-block">Project Execution Budget</span>
-                        <h3 class="fw-bold text-primary mb-0" th:text="${'₹' + #numbers.formatDecimal(project.budget, 1, 'COMMA', 0, 'POINT')}">₹65,00,000</h3>
-                        <span class="badge bg-dark text-white rounded-pill mt-2 px-2.5 py-1 small">Turnkey Execution</span>
+                        <h3 class="font-heading text-indigo mb-0" th:text="${'₹' + #numbers.formatDecimal(project.budget, 1, 'COMMA', 0, 'POINT')}">₹65,00,000</h3>
+                        <span class="badge bg-slate-900 text-white rounded-pill mt-2 px-2.5 py-1 small">Turnkey Execution</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="row g-4">
+        <div class="row g-4 animate-scale">
             <!-- Left Side: Image Gallery & Project Specifications -->
             <div class="col-lg-8">
                 <!-- Gallery Card -->
-                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 mb-4">
-                    <h5 class="fw-bold mb-4"><i class="bi bi-images text-primary me-2"></i> Project Architecture & Site Photos</h5>
+                <div class="card-custom p-4 mb-4">
+                    <h5 class="font-heading mb-4"><i class="bi bi-images text-indigo me-2"></i> Project Architecture & Site Photos</h5>
 
                     <!-- Active Image Display -->
-                    <div class="rounded-4 overflow-hidden mb-3 bg-dark border" style="height: 420px;">
+                    <div class="rounded-4 overflow-hidden mb-3 bg-slate-900 border" style="height: 400px;">
                         <img th:if="${!#lists.isEmpty(project.images)}" id="mainGalleryImage" th:src="${project.images[0].imageUrl}" class="w-100 h-100 object-fit-cover" alt="Main Project View" onerror="this.src='https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=80'">
                         <div th:if="${#lists.isEmpty(project.images)}" class="d-flex w-100 h-100 align-items-center justify-content-center text-white-50" style="font-size: 5rem;">
                             <i class="bi bi-building"></i>
@@ -98,47 +98,47 @@
                 </div>
 
                 <!-- Project Description Card -->
-                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 mb-4">
-                    <h5 class="fw-bold mb-3"><i class="bi bi-file-earmark-text text-primary me-2"></i> Scope of Work & Structural Overview</h5>
-                    <p class="text-muted leading-relaxed mb-4" style="white-space: pre-line; line-height: 1.8;" th:text="${project.description}">
+                <div class="card-custom p-4 mb-4">
+                    <h5 class="font-heading mb-3"><i class="bi bi-file-earmark-text text-indigo me-2"></i> Scope of Work & Structural Overview</h5>
+                    <p class="text-muted leading-relaxed mb-4 small" style="white-space: pre-line; line-height: 1.8;" th:text="${project.description}">
                         Detailed architectural explanation and structural features of this project.
                     </p>
 
-                    <h6 class="fw-bold mb-3 text-dark">Technical Highlights & Execution Features</h6>
+                    <h6 class="font-heading mb-3 text-slate-800">Technical Highlights & Execution Features</h6>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
-                                <i class="bi bi-shield-check text-success fs-4"></i>
+                            <div class="p-3 bg-slate-50 rounded-3 d-flex align-items-center gap-3 border border-slate-200">
+                                <i class="bi bi-shield-check text-emerald fs-4"></i>
                                 <div>
-                                    <div class="fw-bold small text-dark">Structural Integrity</div>
+                                    <div class="fw-bold small text-slate-800">Structural Integrity</div>
                                     <div class="text-muted small">RCC Frame & Vastu Compliant</div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
-                                <i class="bi bi-lightning-charge text-warning fs-4"></i>
+                            <div class="p-3 bg-slate-50 rounded-3 d-flex align-items-center gap-3 border border-slate-200">
+                                <i class="bi bi-lightning-charge text-amber fs-4"></i>
                                 <div>
-                                    <div class="fw-bold small text-dark">Energy Efficiency</div>
+                                    <div class="fw-bold small text-slate-800">Energy Efficiency</div>
                                     <div class="text-muted small">High Performance Materials</div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
-                                <i class="bi bi-award text-primary fs-4"></i>
+                            <div class="p-3 bg-slate-50 rounded-3 d-flex align-items-center gap-3 border border-slate-200">
+                                <i class="bi bi-award text-indigo fs-4"></i>
                                 <div>
-                                    <div class="fw-bold small text-dark">Quality Assurance</div>
+                                    <div class="fw-bold small text-slate-800">Quality Assurance</div>
                                     <div class="text-muted small">Grade-A Cement & Steel Standard</div>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="p-3 bg-light rounded-3 d-flex align-items-center gap-3">
-                                <i class="bi bi-clock-history text-danger fs-4"></i>
+                            <div class="p-3 bg-slate-50 rounded-3 d-flex align-items-center gap-3 border border-slate-200">
+                                <i class="bi bi-clock-history text-cyan fs-4"></i>
                                 <div>
-                                    <div class="fw-bold small text-dark">Timeline Compliance</div>
-                                    <div class="text-muted small">Delivered On Time</div>
+                                    <div class="fw-bold small text-slate-800">Timeline Compliance</div>
+                                    <div class="text-muted small">Delivered On Schedule</div>
                                 </div>
                             </div>
                         </div>
@@ -149,17 +149,17 @@
             <!-- Right Side: Contractor Details & Action Call -->
             <div class="col-lg-4">
                 <!-- Contractor Card -->
-                <div class="card bg-white p-4 shadow-sm border-0 rounded-4 mb-4">
-                    <h5 class="fw-bold mb-4">Constructed By</h5>
+                <div class="card-custom p-4 mb-4">
+                    <h5 class="font-heading mb-4">Constructed By</h5>
                     
-                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
-                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border" style="width: 60px; height: 60px; overflow: hidden; flex-shrink: 0;">
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-slate-200">
+                        <div class="rounded-circle bg-slate-100 d-flex align-items-center justify-content-center border" style="width: 54px; height: 54px; overflow: hidden; flex-shrink: 0;">
                             <img th:if="${builder.profilePictureUrl != null and !builder.profilePictureUrl.isEmpty()}" th:src="${builder.profilePictureUrl}" class="w-100 h-100 object-fit-cover" alt="Logo">
-                            <i th:if="${builder.profilePictureUrl == null or builder.profilePictureUrl.isEmpty()}" class="bi bi-building text-primary fs-3"></i>
+                            <i th:if="${builder.profilePictureUrl == null or builder.profilePictureUrl.isEmpty()}" class="bi bi-building text-indigo fs-3"></i>
                         </div>
                         <div>
-                            <h6 class="fw-bold mb-1" th:text="${builder.companyName}">Apex Structural Constructions</h6>
-                            <span class="badge bg-primary-light text-primary rounded-pill px-2.5 py-1 small" th:text="${builder.specialization}">Residential</span>
+                            <h6 class="font-heading mb-1" th:text="${builder.companyName}">Apex Structural Constructions</h6>
+                            <span class="badge badge-indigo" th:text="${builder.specialization}">Residential</span>
                             <div class="text-warning small mt-1">
                                 <i class="bi bi-star-fill text-dark"></i>
                                 <span class="fw-bold text-dark ms-1" th:text="${builder.rating != null ? #numbers.formatDecimal(builder.rating, 1, 1) : '4.8'}">4.8</span>
@@ -169,28 +169,28 @@
 
                     <div class="d-flex flex-column gap-3 mb-4">
                         <div class="d-flex justify-content-between align-items-center text-muted small">
-                            <span><i class="bi bi-briefcase text-secondary me-2"></i> Experience:</span>
-                            <strong class="text-dark" th:text="${builder.experienceYears + ' Years'}">14 Years</strong>
+                            <span><i class="bi bi-briefcase text-indigo me-2"></i> Experience:</span>
+                            <strong class="text-slate-800" th:text="${builder.experienceYears + ' Years'}">14 Years</strong>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-muted small">
-                            <span><i class="bi bi-geo-alt text-danger me-2"></i> Location:</span>
-                            <strong class="text-dark" th:text="${builder.location}">Chennai</strong>
+                            <span><i class="bi bi-geo-alt-fill text-danger me-2"></i> Location:</span>
+                            <strong class="text-slate-800" th:text="${builder.location}">Chennai</strong>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-muted small">
-                            <span><i class="bi bi-telephone text-primary me-2"></i> Contact:</span>
-                            <strong class="text-dark" th:text="${builder.contactNumber != null ? builder.contactNumber : 'N/A'}">+91 98401 23451</strong>
+                            <span><i class="bi bi-telephone text-cyan me-2"></i> Contact:</span>
+                            <strong class="text-slate-800" th:text="${builder.contactNumber != null ? builder.contactNumber : 'N/A'}">+91 9876543210</strong>
                         </div>
                         <div class="d-flex justify-content-between align-items-center text-muted small">
-                            <span><i class="bi bi-cash-stack text-success me-2"></i> Budget Range:</span>
-                            <strong class="text-dark" th:text="${'₹' + #numbers.formatDecimal(builder.budgetRangeMin, 1, 'COMMA', 0, 'POINT') + ' - ₹' + #numbers.formatDecimal(builder.budgetRangeMax, 1, 'COMMA', 0, 'POINT')}">₹10 Lakhs - ₹1 Crore</strong>
+                            <span><i class="bi bi-cash-stack text-emerald me-2"></i> Budget Range:</span>
+                            <strong class="text-slate-800" th:text="${'₹' + #numbers.formatDecimal(builder.budgetRangeMin, 1, 'COMMA', 0, 'POINT') + ' - ₹' + #numbers.formatDecimal(builder.budgetRangeMax, 1, 'COMMA', 0, 'POINT')}">₹10 Lakhs - ₹1 Crore</strong>
                         </div>
                     </div>
 
-                    <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-secondary-custom w-100 py-2 mb-2 text-center text-decoration-none d-block">
-                        <i class="bi bi-building"></i> View Full Builder Profile
+                    <a th:href="@{/user/builders/{id}(id=${builder.id})}" class="btn btn-outline-custom w-100 py-2 mb-2 text-center text-decoration-none d-block">
+                        <i class="bi bi-building me-1"></i> View Full Builder Profile
                     </a>
 
-                    <a th:href="@{/user/appointments/book(builderId=${builder.id})}" class="btn btn-primary-custom w-100 py-2.5 text-center text-white text-decoration-none d-block">
+                    <a th:href="@{/user/appointments/book(builderId=${builder.id})}" class="btn btn-indigo w-100 py-2 text-center text-white text-decoration-none d-block">
                         <i class="bi bi-calendar-check me-1"></i> Book Consultation
                     </a>
                 </div>
@@ -206,5 +206,6 @@
     </script>
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

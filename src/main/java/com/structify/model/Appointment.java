@@ -34,8 +34,15 @@ public class Appointment {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = OffsetDateTime.now();
+        }
+    }
 
     public Appointment() {}
 

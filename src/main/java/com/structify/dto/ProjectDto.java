@@ -27,6 +27,16 @@ public class ProjectDto {
 
     public ProjectDto() {}
 
+    public ProjectDto(String title, String description, BigDecimal budget, String location, LocalDate completedDate, String imageUrls) {
+        this.title = title;
+        this.description = description;
+        this.budget = budget;
+        this.location = location;
+        this.completedDate = completedDate;
+        this.imageUrls = imageUrls;
+    }
+
+
     public String getTitle() {
         return title;
     }

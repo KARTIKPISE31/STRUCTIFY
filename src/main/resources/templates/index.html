@@ -3,77 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Structify - Match and schedule professional builders with AI construction estimations.">
-    <title>Structify | Modern AI-Powered Construction Platform</title>
-    <!-- Bootstrap 5 CSS -->
+    <title>Structify | AI-Powered Structural & Construction Platform</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="bg-main" data-page="home">
 
-    <!-- Glassmorphism Navigation Bar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/">
                 <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#landingNavbar">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
-                <ul class="navbar-nav align-items-center gap-3">
-                    <li class="nav-item">
-                        <a class="nav-link fw-semibold text-dark" href="#features">Features</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link fw-semibold text-dark" href="#how-it-works">How It Works</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-secondary-custom py-2 px-4" href="/login">Sign In</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="btn btn-primary-custom py-2 px-4" href="/register">Get Started</a>
-                    </li>
+            <div class="collapse navbar-collapse" id="landingNavbar">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3 fw-semibold small">
+                    <li class="nav-item"><a class="nav-link" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#how-it-works">How It Works</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#contractors">Contractors</a></li>
                 </ul>
+                <div class="d-flex align-items-center gap-2">
+                    <a href="/demo" class="btn btn-outline-custom btn-sm">
+                        <i class="bi bi-play-circle me-1"></i> Demo
+                    </a>
+                    <a href="/login" class="btn btn-outline-custom btn-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </a>
+                    <a href="/register" class="btn btn-copper btn-sm">
+                        Get Started <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
             </div>
         </div>
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="container">
-            <div class="row align-items-center min-vh-75 g-5">
+    <section class="py-5 position-relative overflow-hidden">
+        <div class="container py-4 py-lg-5">
+            <div class="row align-items-center g-5 animate-scale">
                 <div class="col-lg-6">
-                    <span class="badge bg-primary-light text-primary px-3 py-2 rounded-pill fw-bold mb-3">
-                        <i class="bi bi-rocket-takeoff"></i> Smart Construction Platform
+                    <span class="badge badge-copper mb-3 py-2 px-3">
+                        <i class="bi bi-stars me-1"></i> Generative AI Structural Advisory
                     </span>
-                    <h1 class="hero-title mb-4">Build Smarter. Match Quicker. <span>Structify</span>.</h1>
-                    <p class="hero-subtitle mb-5">
-                        Connecting property owners with verified professional builders. Compute instantaneous AI construction costs, generate structural breakdowns, and schedule consultations seamlessly.
+                    <h1 class="display-4 font-heading hero-headline mb-3" style="line-height: 1.12;">
+                        Build With Confidence.<br>
+                        <span style="color: #2dd4bf;">Smart Construction</span><br>
+                        Powered by <span style="color: #fb923c;">AI</span>.
+                    </h1>
+                    <p class="hero-subtext mb-4" style="font-size: 1.1rem; line-height: 1.7;">
+                        Estimate construction budgets in Indian Rupees, connect with verified licensed contractors, chat directly with builders, and get realistic AI structural guidance.
                     </p>
-                    <div class="d-flex flex-wrap gap-3">
-                        <a href="/register" class="btn btn-primary-custom">Get Started Now</a>
-                        <a href="#features" class="btn btn-secondary-custom">Explore Features</a>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a href="/login" class="btn btn-copper py-3 px-4 fw-semibold">
+                            <i class="bi bi-calculator-fill me-2"></i> Run Free AI Estimate
+                        </a>
+                        <a href="/register" class="btn btn-indigo py-3 px-4 fw-semibold">
+                            <i class="bi bi-search me-2"></i> Browse Builders
+                        </a>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-4 small pt-3" style="border-top: 1px solid rgba(255,255,255,0.16); color: #e2e8f0;">
+                        <div><i class="bi bi-shield-check fs-5 me-1" style="color: #34d399;"></i> <strong>100% Vetted</strong> Builders</div>
+                        <div><i class="bi bi-currency-rupee fs-5 me-1" style="color: #fbbf24;"></i> Localized <strong>INR</strong> Pricing</div>
+                        <div><i class="bi bi-chat-dots-fill fs-5 me-1" style="color: #2dd4bf;"></i> Direct <strong>Chat</strong></div>
                     </div>
                 </div>
-                <div class="col-lg-6 text-center">
-                    <!-- Premium SaaS Isometric Graphic (HTML/CSS representation) -->
-                    <div class="p-5 bg-white rounded-5 shadow-lg border border-light position-relative overflow-hidden">
-                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-primary opacity-5" style="transform: skewY(-6deg); transform-origin: top left;"></div>
-                        <div class="position-relative z-index-1">
-                            <i class="bi bi-house-gear text-primary" style="font-size: 6rem;"></i>
-                            <h3 class="fw-bold mt-4">AI Construction Engine</h3>
-                            <p class="text-muted small px-3">
-                                Generate cost analyses, match with vetted contractors, and manage your building project from conceptual design to completion.
-                            </p>
-                            <div class="d-flex justify-content-center gap-2 mt-4">
-                                <span class="badge bg-light text-dark border p-2"><i class="bi bi-calculator"></i> Budgeting</span>
-                                <span class="badge bg-light text-dark border p-2"><i class="bi bi-people"></i> Vetted Builders</span>
-                                <span class="badge bg-light text-dark border p-2"><i class="bi bi-robot"></i> Smart AI</span>
+
+                <!-- High-Contrast Dark Structural Preview Card -->
+                <div class="col-lg-6">
+                    <div class="card-custom p-4 p-md-4 bg-slate-900 text-white rounded-4" style="border: 1px solid rgba(45, 212, 191, 0.35); box-shadow: 0 25px 60px rgba(0,0,0,0.45);">
+                        <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-slate-700">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-copper p-2 d-inline-flex align-items-center justify-content-center" style="width:44px; height:44px;">
+                                    <i class="bi bi-cpu-fill text-white fs-5"></i>
+                                </div>
+                                <div>
+                                    <h6 class="font-heading mb-0 text-white">Structural Budget Calculation</h6>
+                                    <span class="small text-slate-300">Chennai Region • 1,500 sq ft</span>
+                                </div>
                             </div>
+                            <span class="badge badge-emerald py-1.5 px-3">AI Calculated</span>
+                        </div>
+                        <div class="p-3 bg-slate-800 rounded-3 mb-3" style="border: 1px solid rgba(255,255,255,0.08);">
+                            <span class="text-slate-300 small d-block fw-semibold">TOTAL ESTIMATED COST</span>
+                            <h2 class="font-heading mb-0 display-6" style="color: #2dd4bf;">₹28,50,000</h2>
+                        </div>
+                        <div class="row g-3 small mb-3">
+                            <div class="col-6">
+                                <div class="p-3 bg-slate-800 rounded-3" style="border-left: 3px solid #14b8a6;">
+                                    <span class="d-block text-slate-300 mb-1">Material Share</span>
+                                    <strong class="text-white fs-6">₹17,10,000 (60%)</strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 bg-slate-800 rounded-3" style="border-left: 3px solid #f97316;">
+                                    <span class="d-block text-slate-300 mb-1">Labor Share</span>
+                                    <strong class="text-white fs-6">₹11,40,000 (40%)</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 text-slate-300 small">
+                            <span><i class="bi bi-calendar3 me-1" style="color:#fbbf24;"></i> Est. Timeline: <strong class="text-white">24 Weeks</strong></span>
+                            <span><i class="bi bi-patch-check-fill me-1" style="color:#34d399;"></i> 6 Builders Matched</span>
                         </div>
                     </div>
                 </div>
@@ -81,129 +114,41 @@
         </div>
     </section>
 
-    <!-- Features Section (8+ Features Showcase) -->
-    <section id="features" class="py-5 bg-light">
-        <div class="container py-5">
-            <div class="text-center max-width-md mx-auto mb-5">
-                <h2 class="fw-bold display-6 mb-3">Core Application Features</h2>
-                <p class="text-muted">A startup platform backed by deep AI automation and robust enterprise security architecture.</p>
+    <!-- Key Features Section -->
+    <section id="features" class="py-5" style="background: rgba(248, 250, 252, 0.96); color: #0f172a;">
+        <div class="container py-4">
+            <div class="text-center mx-auto mb-5" style="max-width: 640px;">
+                <span class="badge badge-indigo mb-2">Comprehensive Platform</span>
+                <h2 class="font-heading text-slate-900">Everything You Need To Plan &amp; Construct</h2>
+                <p class="text-slate-600">From initial budget projections to contractor handshakes, Structify simplifies every phase with crisp transparency.</p>
             </div>
-            
-            <div class="row g-4 mt-2">
-                <!-- Feature 1: AI Cost Estimation -->
+
+            <div class="row g-4">
                 <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-cash-stack"></i>
+                    <div class="card-custom p-4 h-100 card-hover-lift">
+                        <div class="stat-icon-wrapper stat-icon-indigo mb-3" style="width:52px; height:52px; font-size:1.35rem;">
+                            <i class="bi bi-cpu-fill"></i>
                         </div>
-                        <h5 class="fw-bold mb-3">AI Cost Estimator</h5>
-                        <p class="text-muted small mb-0">
-                            Get immediate, high-fidelity estimation of your total construction budget based on plot size, locations, and floors.
-                        </p>
+                        <h5 class="font-heading mb-2 text-slate-900">AI Cost Estimator &amp; History</h5>
+                        <p class="text-slate-600 small mb-0">Input plot dimensions, floors, and material quality to receive localized INR estimates and save every estimate to compare later.</p>
                     </div>
                 </div>
-
-                <!-- Feature 2: Material & Labor Predictor -->
                 <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-calculator-fill"></i>
+                    <div class="card-custom p-4 h-100 card-hover-lift">
+                        <div class="stat-icon-wrapper stat-icon-copper mb-3" style="width:52px; height:52px; font-size:1.35rem;">
+                            <i class="bi bi-patch-check-fill"></i>
                         </div>
-                        <h5 class="fw-bold mb-3">Material & Labor Estimates</h5>
-                        <p class="text-muted small mb-0">
-                            Generates structured breakdowns of required materials (cement, steel, brick quantity) and labor requirements.
-                        </p>
+                        <h5 class="font-heading mb-2 text-slate-900">Verified Contractor Directory</h5>
+                        <p class="text-slate-600 small mb-0">Explore vetted builders with verified license credentials, client-only reviews, portfolio galleries, and conflict-free booking.</p>
                     </div>
                 </div>
-
-                <!-- Feature 3: AI Builder Recommendations -->
                 <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-arrow-down-up"></i>
+                    <div class="card-custom p-4 h-100 card-hover-lift">
+                        <div class="stat-icon-wrapper stat-icon-cyan mb-3" style="width:52px; height:52px; font-size:1.35rem;">
+                            <i class="bi bi-stars"></i>
                         </div>
-                        <h5 class="fw-bold mb-3">AI Recommendation Matcher</h5>
-                        <p class="text-muted small mb-0">
-                            Finds the perfect matching builders based on location, budget, specializations, ratings, and past projects.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Feature 4: Construction Chatbot -->
-                <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-chat-left-text-fill"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">AI Construction Assistant</h5>
-                        <p class="text-muted small mb-0">
-                            Ask our AI Chatbot anything about layout planning, material suggestions, local bylaws, and cost optimizations.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Feature 5: Builder Directories & Filters -->
-                <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-search"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Smart Builder Filter</h5>
-                        <p class="text-muted small mb-0">
-                            Filter through verified builders by pricing tier, geographical location, specialized categories, and ratings.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Feature 6: Interactive Portfolios -->
-                <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-images"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Vetted Portfolios</h5>
-                        <p class="text-muted small mb-0">
-                            Browse portfolios with detailed image galleries, budgets, floor plans, and completed dates for peace of mind.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Feature 7: Consultation Booking -->
-                <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-calendar-check-fill"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Consultation Scheduler</h5>
-                        <p class="text-muted small mb-0">
-                            Book appointments directly with builders. Manage schedule dates and times from a unified booking portal.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Feature 8: Review & Moderation Panel -->
-                <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-star-fill"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Reviews & Ratings</h5>
-                        <p class="text-muted small mb-0">
-                            Clients submit reviews and numerical ratings for builders they have hired. Admins manage and moderate all reviews.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Feature 9: Real-time Alerts -->
-                <div class="col-md-4">
-                    <div class="feature-card h-100">
-                        <div class="feature-icon-wrapper text-primary">
-                            <i class="bi bi-bell-fill"></i>
-                        </div>
-                        <h5 class="fw-bold mb-3">Notification Center</h5>
-                        <p class="text-muted small mb-0">
-                            Receive real-time in-app alerts when builders confirm, decline, or suggest rescheduling your consultation.
-                        </p>
+                        <h5 class="font-heading mb-2 text-slate-900">AI Advisory &amp; Direct Chat</h5>
+                        <p class="text-slate-600 small mb-0">Get realistic step-by-step AI answers on permits and materials, or message approved builders directly inside Structify.</p>
                     </div>
                 </div>
             </div>
@@ -211,47 +156,76 @@
     </section>
 
     <!-- How It Works Section -->
-    <section id="how-it-works" class="py-5 bg-white">
-        <div class="container py-5">
-            <div class="text-center max-width-md mx-auto mb-5">
-                <h2 class="fw-bold display-6 mb-3">Simple 3-Step Process</h2>
-                <p class="text-muted">How Structify takes you from conception to execution.</p>
+    <section id="how-it-works" class="py-5" style="background: linear-gradient(135deg, rgba(15, 42, 48, 0.94), rgba(19, 25, 39, 0.96)); color: #f8fafc;">
+        <div class="container py-4">
+            <div class="text-center mx-auto mb-5" style="max-width: 600px;">
+                <span class="badge badge-copper mb-2">Simple Workflow</span>
+                <h2 class="font-heading text-white">From Idea To Keys In 3 Steps</h2>
             </div>
-            
-            <div class="row g-4 text-center mt-3">
+            <div class="row g-4 text-center">
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <div class="fs-1 text-primary fw-bold mb-3">1</div>
-                        <h5 class="fw-bold">Sign Up & Estimate</h5>
-                        <p class="text-muted small">Create an account. Use our AI Estimation Engine to generate detailed construction cost forecasts.</p>
+                    <div class="p-4 rounded-4 h-100 card-hover-lift" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+                        <div class="display-6 fw-bold mb-2" style="color:#2dd4bf;">01</div>
+                        <h5 class="font-heading text-white mb-2">Estimate Your Budget</h5>
+                        <p class="small mb-0" style="color:#cbd5e1;">Run an AI cost estimate for your city, plot size, floors, and finish tier in INR.</p>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <div class="fs-1 text-primary fw-bold mb-3">2</div>
-                        <h5 class="fw-bold">Discover & Match</h5>
-                        <p class="text-muted small">Search and filter vetted builders. Let our AI matcher recommend the best builders for your budget.</p>
+                    <div class="p-4 rounded-4 h-100 card-hover-lift" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+                        <div class="display-6 fw-bold mb-2" style="color:#fb923c;">02</div>
+                        <h5 class="font-heading text-white mb-2">Compare Vetted Builders</h5>
+                        <p class="small mb-0" style="color:#cbd5e1;">Browse real portfolios, verified ratings, and message contractors directly.</p>
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <div class="p-3">
-                        <div class="fs-1 text-primary fw-bold mb-3">3</div>
-                        <h5 class="fw-bold">Book & Build</h5>
-                        <p class="text-muted small">Schedule direct appointments, coordinate plans, and start building with secure transaction oversight.</p>
+                    <div class="p-4 rounded-4 h-100 card-hover-lift" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);">
+                        <div class="display-6 fw-bold mb-2" style="color:#34d399;">03</div>
+                        <h5 class="font-heading text-white mb-2">Book &amp; Build</h5>
+                        <p class="small mb-0" style="color:#cbd5e1;">Schedule consultations with smart slot protection and track updates with instant alerts.</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- Builder CTA Section — GUARANTEED HIGH CONTRAST -->
+    <section id="contractors" class="py-5 cta-dark-band">
+        <div class="container py-4 text-center">
+            <span class="badge badge-copper mb-3 py-2 px-3">
+                <i class="bi bi-hammer me-1"></i> Partner With Structify
+            </span>
+            <h2 class="font-heading text-white display-6 mb-3">Are You A Licensed Construction Contractor?</h2>
+            <p class="mx-auto mb-4" style="max-width: 640px; color: #e2e8f0; font-size: 1.05rem;">
+                Join Structify's network of verified builders to showcase your completed projects, gain high-intent client leads, message homeowners directly, and manage consultation bookings effortlessly.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-3">
+                <a href="/register/builder" class="btn btn-copper py-3 px-5 fw-semibold">
+                    Register as Contractor <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+                <a href="/login" class="btn btn-outline-custom py-3 px-4 fw-semibold">
+                    Contractor Sign In
+                </a>
+            </div>
+        </div>
+    </section>
+
     <!-- Footer -->
-    <footer class="text-center">
-        <div class="container">
-            <p class="text-muted mb-0">&copy; 2026 Structify Inc. All rights reserved. Built using Java 21, Spring Boot, and Supabase.</p>
+    <footer class="py-4 bg-slate-950 text-slate-300 border-top border-slate-800">
+        <div class="container text-center text-md-start d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-layers-half fs-4" style="color:#fb923c;"></i>
+                <span class="font-heading text-white fw-bold">STRUCTIFY<span style="color:#fb923c;">.</span></span>
+            </div>
+            <p class="mb-0 small text-slate-400">&copy; 2026 Structify Platform. All rights reserved.</p>
+            <div class="d-flex gap-3 small">
+                <a href="/demo" class="text-slate-300 text-decoration-none">Demo</a>
+                <a href="/login" class="text-slate-300 text-decoration-none">Sign In</a>
+                <a href="/register" class="text-slate-300 text-decoration-none">Register</a>
+            </div>
         </div>
     </footer>
 
-    <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

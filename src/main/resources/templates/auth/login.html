@@ -8,101 +8,100 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <!-- Custom CSS Design System -->
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body class="bg-light">
+<body class="bg-main">
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg navbar-custom fixed-top py-3">
+    <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container">
             <a class="navbar-brand navbar-brand-custom" href="/">
-                <i class="bi bi-layers-half"></i> STRUCTIFY<span>.</span>
+                <i class="bi bi-layers-half text-indigo"></i> STRUCTIFY<span>.</span>
             </a>
+            <div class="d-flex align-items-center gap-3">
+                <a href="/register" class="btn btn-outline-custom btn-sm">
+                    Create Account <i class="bi bi-arrow-right me-1"></i>
+                </a>
+            </div>
         </div>
     </nav>
 
-    <!-- Sign In Container -->
-    <div class="container d-flex align-items-center justify-content-center min-vh-100 py-5">
-        <div class="card border-0 shadow-lg p-4 bg-white rounded-4 w-100 mt-5" style="max-width: 450px;">
-            <div class="card-body">
-                <div class="text-center mb-4">
-                    <div class="feature-icon-wrapper mx-auto text-primary mb-3">
-                        <i class="bi bi-shield-lock" style="font-size: 1.8rem;"></i>
-                    </div>
-                    <h3 class="fw-bold">Welcome Back</h3>
-                    <p class="text-muted small">Sign in to manage your construction activities</p>
-                </div>
-
-                <!-- Alert Banners -->
-                <!-- Error Login -->
-                <div th:if="${param.error}" class="alert alert-danger border-0 small py-2 mb-3">
-                    <i class="bi bi-exclamation-triangle-fill"></i> Invalid email address or password.
-                </div>
-                <!-- Successfully Registered -->
-                <div th:if="${param.registered}" class="alert alert-success border-0 small py-2 mb-3">
-                    <i class="bi bi-check-circle-fill"></i> Account created! You can now log in.
-                </div>
-                <!-- Successfully Logged Out -->
-                <div th:if="${param.logout}" class="alert alert-info border-0 small py-2 mb-3">
-                    <i class="bi bi-info-circle-fill"></i> You have logged out successfully.
-                </div>
-
-                <!-- Interactive Demo Link Banner -->
-                <div class="p-3 bg-light rounded-3 mb-4 border text-center">
-                    <div class="text-muted small fw-semibold mb-1"><i class="bi bi-display me-1"></i> Want to preview the app features?</div>
-                    <a href="/demo" class="btn btn-outline-primary btn-sm rounded-pill py-1 px-3 text-nowrap mt-1" style="font-size: 0.85rem;">
-                        <i class="bi bi-eye-fill me-1"></i> Explore Interactive Demo Showcase
-                    </a>
-                </div>
-
-                <!-- Form -->
-                <form th:action="@{/login}" method="POST" class="needs-validation" novalidate>
-                    <!-- Email field -->
-                    <div class="mb-3">
-                        <label for="email" class="form-label small fw-semibold text-dark">Email Address</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
-                            <input type="email" id="email" name="email" class="form-control bg-light border-start-0" placeholder="name@example.com" required>
+    <!-- Main Container -->
+    <div class="container py-5">
+        <div class="row justify-content-center align-items-center min-vh-75 animate-scale">
+            <div class="col-md-6 col-lg-5">
+                <div class="card-custom p-4 p-md-5">
+                    
+                    <div class="text-center mb-4">
+                        <div class="stat-icon-wrapper stat-icon-indigo mx-auto mb-3" style="width:56px; height:56px; font-size:1.5rem;">
+                            <i class="bi bi-person-circle"></i>
                         </div>
+                        <h3 class="font-heading">Welcome Back</h3>
+                        <p class="text-muted small">Sign in to access your Structify account & dashboard.</p>
                     </div>
 
-                    <!-- Password field -->
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="password" class="form-label small fw-semibold text-dark mb-0">Password</label>
-                            <a href="/forgot-password" class="text-primary small text-decoration-none">Forgot Password?</a>
+                    <!-- Error Alert -->
+                    <div th:if="${param.error}" class="alert alert-danger border-0 rounded-3 small py-2.5 mb-4" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> Invalid email address or password. Please try again.
+                    </div>
+
+                    <!-- Logout Success Alert -->
+                    <div th:if="${param.logout}" class="alert alert-success border-0 rounded-3 small py-2.5 mb-4" role="alert">
+                        <i class="bi bi-check-circle-fill me-1"></i> You have been successfully signed out.
+                    </div>
+
+                    <!-- Registered Success Alert -->
+                    <div th:if="${param.registered}" class="alert alert-success border-0 rounded-3 small py-2.5 mb-4" role="alert">
+                        <i class="bi bi-check-circle-fill me-1"></i> Registration successful! You may now sign in.
+                    </div>
+
+                    <!-- Password Reset Success Alert -->
+                    <div th:if="${param.reset}" class="alert alert-success border-0 rounded-3 small py-2.5 mb-4" role="alert">
+                        <i class="bi bi-check-circle-fill me-1"></i> Your password has been updated! Sign in with your new password.
+                    </div>
+
+                    <!-- Login Form -->
+                    <form th:action="@{/login}" method="post">
+                        <!-- Email Input -->
+                        <div class="mb-3">
+                            <label for="email" class="form-label-custom">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 border-slate-300 text-slate-400"><i class="bi bi-envelope"></i></span>
+                                <input type="email" id="email" name="email" class="form-control-custom border-start-0" placeholder="name@example.com" required autofocus>
+                            </div>
                         </div>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-key text-muted"></i></span>
-                            <input type="password" id="password" name="password" class="form-control bg-light border-start-0" placeholder="••••••••" required>
+
+                        <!-- Password Input -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <label for="password" class="form-label-custom">Password</label>
+                                <a href="/forgot-password" class="small text-indigo text-decoration-none fw-semibold">Forgot?</a>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0 border-slate-300 text-slate-400"><i class="bi bi-lock"></i></span>
+                                <input type="password" id="password" name="password" class="form-control-custom border-start-0" placeholder="••••••••" required>
+                            </div>
                         </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-indigo w-100 py-2.5 font-heading">
+                            Sign In to Account <i class="bi bi-box-arrow-in-right ms-1"></i>
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top border-slate-200">
+                        <span class="text-muted small">Don't have a Structify account? </span>
+                        <a href="/register" class="text-indigo fw-semibold small text-decoration-none">Register Now</a>
                     </div>
-
-                    <!-- Remember me / Session -->
-                    <div class="mb-4 form-check">
-                        <input type="checkbox" class="form-check-input" id="remember-me" name="remember-me">
-                        <label class="form-check-label small text-muted" for="remember-me">Remember my session</label>
-                    </div>
-
-                    <!-- Submit -->
-                    <button type="submit" class="btn btn-primary-custom w-100 py-2 fs-6">Sign In</button>
-                </form>
-
-                <div class="text-center mt-4">
-                    <p class="text-muted small mb-0">
-                        Don't have an account? <a href="/register" class="text-primary fw-semibold text-decoration-none">Get Started</a>
-                    </p>
                 </div>
+
             </div>
         </div>
     </div>
 
-    <script>
-        function fillLogin(email, password) {
-            document.getElementById('email').value = email;
-            document.getElementById('password').value = password;
-        }
-    </script>
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/structify-ui.js}"></script>
 </body>
 </html>

@@ -7,6 +7,7 @@ import com.structify.repository.AppointmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -22,87 +23,108 @@ public class AppointmentService {
     @Autowired
     private NotificationService notificationService;
 
-    /**
-     * Books a new consultation request (Status is PENDING by default).
-     */
+    @Autowired
+    private EmailService emailService;
+
     @Transactional
     public Appointment bookAppointment(User user, Builder builder, LocalDate date, LocalTime time, String notes) {
         if (date.isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Cannot book a consultation date in the past.");
         }
+        if (builder.getUser().getId().equals(user.getId())) {
+            throw new IllegalArgumentException("You cannot book a consultation with your own company.");
+        }
+        if (appointmentRepository.existsConflictingSlot(builder.getId(), date, time)) {
+            throw new IllegalArgumentException("This time slot is already booked for " + builder.getCompanyName() + ". Please pick a different date or time.");
+        }
+
         Appointment appointment = new Appointment(user, builder, date, time, "PENDING", notes);
         Appointment saved = appointmentRepository.save(appointment);
 
-        // Notify builder user
-        notificationService.sendNotification(
-            builder.getUser(),
-            "A new consultation has been booked by client " + user.getEmail() + " for " + date + " at " + time + ".",
-            "APPOINTMENT"
-        );
+        String msg = "A new consultation has been booked by " + user.getDisplayName() + " (" + user.getEmail() + ") for " + date + " at " + time + ".";
+        notificationService.sendNotification(builder.getUser(), "New Consultation Request", msg, "APPOINTMENT");
+        emailService.sendEmailAsync(builder.getUser().getEmail(), "Structify — New Consultation Request", msg);
 
         return saved;
     }
 
-    /**
-     * Lists all appointments requested by a specific client (User).
-     */
     public List<Appointment> getClientAppointments(UUID userId) {
         return appointmentRepository.findByUserIdOrderByAppointmentDateDesc(userId);
     }
 
-    /**
-     * Lists all appointments received by a specific builder.
-     */
     public List<Appointment> getBuilderAppointments(UUID builderId) {
         return appointmentRepository.findByBuilderIdOrderByAppointmentDateDesc(builderId);
     }
 
-    /**
-     * Lists appointments for a builder filtered by a specific status.
-     */
     public List<Appointment> getBuilderAppointmentsByStatus(UUID builderId, String status) {
         return appointmentRepository.findByBuilderIdAndStatusOrderByAppointmentDateDesc(builderId, status);
     }
 
-    /**
-     * Updates an appointment's status (Accept/Decline).
-     */
+    public boolean hasConfirmedConsultation(UUID userId, UUID builderId) {
+        return appointmentRepository.existsByUserIdAndBuilderIdAndStatusIn(
+                userId, builderId, List.of("ACCEPTED", "COMPLETED")
+        );
+    }
+
     @Transactional
     public Appointment updateAppointmentStatus(UUID appointmentId, String status) {
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new IllegalArgumentException("Appointment not found with ID: " + appointmentId));
-        
+
         String oldStatus = appointment.getStatus();
-        if (!"PENDING".equals(oldStatus) && !"RESCHEDULED".equals(oldStatus)) {
-            throw new IllegalStateException("Can only update status of pending or rescheduled appointments.");
+        String newStatus = status != null ? status.toUpperCase() : "";
+
+        boolean validTransition =
+                (("PENDING".equals(oldStatus) || "RESCHEDULED".equals(oldStatus)) && ("ACCEPTED".equals(newStatus) || "REJECTED".equals(newStatus)))
+                || ("ACCEPTED".equals(oldStatus) && "COMPLETED".equals(newStatus));
+
+        if (!validTransition) {
+            throw new IllegalStateException("Cannot change appointment status from " + oldStatus + " to " + newStatus + ".");
         }
-        
-        appointment.setStatus(status);
+
+        appointment.setStatus(newStatus);
         Appointment saved = appointmentRepository.save(appointment);
 
-        // Notify appropriate party based on state transition
-        if ("RESCHEDULED".equals(oldStatus) && "ACCEPTED".equals(status)) {
-            // Client accepted builder's reschedule proposal -> Notify builder
-            notificationService.sendNotification(
-                appointment.getBuilder().getUser(),
-                "Client " + appointment.getUser().getEmail() + " accepted the proposed rescheduled time for the consultation on " + appointment.getAppointmentDate() + ".",
-                "APPOINTMENT"
-            );
-        } else if ("PENDING".equals(oldStatus) && ("ACCEPTED".equals(status) || "REJECTED".equals(status))) {
-            // Builder accepted or rejected client's request -> Notify client
-            notificationService.sendNotification(
-                appointment.getUser(),
-                "Your consultation request with " + appointment.getBuilder().getCompanyName() + " on " + appointment.getAppointmentDate() + " was " + status.toLowerCase() + ".",
-                "APPOINTMENT"
-            );
+        if ("RESCHEDULED".equals(oldStatus) && "ACCEPTED".equals(newStatus)) {
+            String msg = "Client " + appointment.getUser().getDisplayName() + " accepted the rescheduled consultation on " + appointment.getAppointmentDate() + " at " + appointment.getAppointmentTime() + ".";
+            notificationService.sendNotification(appointment.getBuilder().getUser(), "Reschedule Accepted", msg, "APPOINTMENT");
+            emailService.sendEmailAsync(appointment.getBuilder().getUser().getEmail(), "Structify — Reschedule Accepted", msg);
+        } else if ("PENDING".equals(oldStatus) && ("ACCEPTED".equals(newStatus) || "REJECTED".equals(newStatus))) {
+            String msg = "Your consultation request with " + appointment.getBuilder().getCompanyName() + " on " + appointment.getAppointmentDate() + " was " + newStatus.toLowerCase() + ".";
+            notificationService.sendNotification(appointment.getUser(), "Consultation " + ("ACCEPTED".equals(newStatus) ? "Confirmed" : "Declined"), msg, "APPOINTMENT");
+            emailService.sendEmailAsync(appointment.getUser().getEmail(), "Structify — Consultation Update", msg);
+        } else if ("COMPLETED".equals(newStatus)) {
+            String msg = "Your consultation with " + appointment.getBuilder().getCompanyName() + " on " + appointment.getAppointmentDate() + " is marked completed. You can now leave a review on their profile!";
+            notificationService.sendNotification(appointment.getUser(), "Consultation Completed", msg, "APPOINTMENT");
+            emailService.sendEmailAsync(appointment.getUser().getEmail(), "Structify — Consultation Completed", msg);
         }
 
         return saved;
     }
 
-    /**
-     * Reschedules an appointment (Builder proposes new Date/Time). Status shifts to RESCHEDULED.
-     */
+    @Transactional
+    public Appointment cancelAppointmentByClient(UUID appointmentId, User client) {
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new IllegalArgumentException("Appointment not found with ID: " + appointmentId));
+
+        if (!appointment.getUser().getId().equals(client.getId())) {
+            throw new SecurityException("You can only cancel your own appointments.");
+        }
+
+        if (!List.of("PENDING", "ACCEPTED", "RESCHEDULED").contains(appointment.getStatus())) {
+            throw new IllegalStateException("This appointment can no longer be cancelled.");
+        }
+
+        appointment.setStatus("CANCELLED");
+        Appointment saved = appointmentRepository.save(appointment);
+
+        String msg = "Client " + client.getDisplayName() + " cancelled the consultation scheduled for " + appointment.getAppointmentDate() + " at " + appointment.getAppointmentTime() + ".";
+        notificationService.sendNotification(appointment.getBuilder().getUser(), "Consultation Cancelled", msg, "APPOINTMENT");
+        emailService.sendEmailAsync(appointment.getBuilder().getUser().getEmail(), "Structify — Consultation Cancelled", msg);
+
+        return saved;
+    }
+
     @Transactional
     public Appointment rescheduleAppointment(UUID appointmentId, LocalDate newDate, LocalTime newTime) {
         if (newDate.isBefore(LocalDate.now())) {
@@ -111,17 +133,22 @@ public class AppointmentService {
         Appointment appointment = appointmentRepository.findById(appointmentId)
                 .orElseThrow(() -> new IllegalArgumentException("Appointment not found with ID: " + appointmentId));
 
+        if (!List.of("PENDING", "RESCHEDULED", "ACCEPTED").contains(appointment.getStatus())) {
+            throw new IllegalStateException("Cannot reschedule a " + appointment.getStatus().toLowerCase() + " appointment.");
+        }
+
+        if (appointmentRepository.existsConflictingSlotExcluding(appointment.getBuilder().getId(), newDate, newTime, appointmentId)) {
+            throw new IllegalArgumentException("That rescheduled time slot is already taken.");
+        }
+
         appointment.setAppointmentDate(newDate);
         appointment.setAppointmentTime(newTime);
-        appointment.setStatus("RESCHEDULED"); // Show status as proposed reschedule
+        appointment.setStatus("RESCHEDULED");
         Appointment saved = appointmentRepository.save(appointment);
 
-        // Notify client user
-        notificationService.sendNotification(
-            appointment.getUser(),
-            "Contractor " + appointment.getBuilder().getCompanyName() + " proposed to reschedule the consultation to " + newDate + " at " + newTime + ".",
-            "APPOINTMENT"
-        );
+        String msg = "Contractor " + appointment.getBuilder().getCompanyName() + " proposed to reschedule your consultation to " + newDate + " at " + newTime + ".";
+        notificationService.sendNotification(appointment.getUser(), "Reschedule Proposed", msg, "APPOINTMENT");
+        emailService.sendEmailAsync(appointment.getUser().getEmail(), "Structify — Consultation Reschedule Proposed", msg);
 
         return saved;
     }

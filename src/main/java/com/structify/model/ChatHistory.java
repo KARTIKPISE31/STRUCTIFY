@@ -26,8 +26,15 @@ public class ChatHistory {
     @JoinColumn(name = "session_id", nullable = true)
     private ChatSession session;
 
-    @Column(name = "created_at", insertable = false, updatable = false)
+    @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = OffsetDateTime.now();
+        }
+    }
 
     public ChatHistory() {}
 
